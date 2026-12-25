@@ -65,3 +65,8 @@ nav:
   - Overview:
       - Home: index.md
       - Project Status: STATUS.md
+      - Upstream Lock: UPSTREAM_LOCK.md
+      - Skills Evaluation: SKILLS_EVALUATION.md
+  - Architecture:
+      - ADR-001 HumHub & SSR: adr/ADR-001-humhub-ssr.md
+      - ADR-002 Dependencies & Deployment: adr/ADR-002-dependencies-deployment.md

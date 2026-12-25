@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "verified_date": "2026-12-25",
+  "project": "Space Station Social (SSS)",
+  "reference_root_relative": "../sss-reference",
+  "git_sources": [
+    {
+      "id": "humhub-core",
+      "name": "HumHub Community Edition",
+      "url": "https://github.com/humhub/humhub.git",
+      "checkout_dir": "humhub",
+      "tag": "v1.19.6",
+      "commit_sha": "52e49dbab8b0bffd2c32f33b68967f446381e1ee",
+      "commit_date": "2026-12-17T14:02:42+01:00",
+      "role": "Primary social network engine (PHP >= 8.2, Yii2 SSR)",
+      "license": "AGPL-3.0-only",
+      "license_notes": "Dual-licensed AGPL-3.0-only or HumHub Commercial; SSS uses CE under AGPL-3.0-only.",
+      "install_method": "Official Docker image humhub/humhub:1.19.6 (built from exact commit 52e49db)",
+      "security_review_status": "REVIEWED_WITH_FINDINGS",
+      "security_notes": "Includes 2026-12-17 security patches (GHSA-83xm-rjcp-mm99, GHSA-hmv7-gw44-5xpw, GHSA-c4x7-982j-7625, GHSA-c8w5-f2xj-p92c / CVE-2026-158239 SafeBaseUrl, GHSA-gx8v-44mv-593c) and private file downloadCacheControl. Residual ACL/session gaps documented in PERMISSIONS.md.",
+      "incompatibilities": [
+        "InitialData::bootstrap() defaults firstname/lastname as required fields (must override for pseudonymous accounts).",
+        "Binary UI Content visibility (PRIVATE/PUBLIC) lacks 3-tier friends-only vs registered-only separation.",
+        "MySQL boolean full-text search ignores 2-char terms (AI, RD, CM, TG) and lacks Russian stemming."
+      ]
+    },
+    {
+      "id": "humhub-docker",
+      "name": "Official HumHub Docker Image Source",
+      "url": "https://github.com/humhub/docker.git",
+      "checkout_dir": "humhub-docker",
+      "tag": "main",
+      "commit_sha": "3ad732eda0d5bbc84e68a083ab26b552d34820a8",
+      "commit_date": "2026-12-18T11:18:25+01:00",
+      "role": "Container runtime, FrankenPHP/Caddy, supervisord, built-in cron/worker/Mercure",
+      "license": "AGPL-3.0-only",
+      "license_notes": "OCI image label declares AGPL-3.0-only OR LicenseRef-HumHub-Commercial.",
+      "install_method": "Pinned Docker Hub digest in compose.yaml",
+      "security_review_status": "REVIEWED_WITH_FINDINGS",
+      "security_notes": "Blocks /uploads/file/* with HTTP 403 and uses X-Accel-Redirect. Embedded Mercure uses container-local ephemeral keys (incompatible with split worker containers without external Mercure).",
+      "incompatibilities": [
+        "docs/custom-themes-modules.md and docs/redis.md are empty (0 bytes) at this commit; paths verified directly from Dockerfile and docker-entrypoint.sh.",
+        "Entrypoint deletes /data/themes/HumHub on every boot; custom themes must use a distinct name."
+      ]
+    },
+    {
+      "id": "humhub-docs",
+      "name": "HumHub Official Documentation",
+      "url": "https://github.com/humhub/documentation.git",
+      "checkout_dir": "humhub-docs",
+      "tag": "master",
+      "commit_sha": "63e13cac50ae999d5d562ad1af3f47d6c67398be",
+      "commit_date": "2026-11-24T16:39:10+01:00",
+      "role": "Read-only reference documentation",
+      "license": "UNSPECIFIED_ALL_RIGHTS_RESERVED",
+      "license_notes": "No root LICENSE file; copyright HumHub GmbH & Co. KG. Never copy prose/images verbatim into SSS repos.",
+      "install_method": "Reference checkout only (outside runtime)",
+      "security_review_status": "REFERENCE_ONLY",
+      "security_notes": "Not executed in runtime.",
+      "incompatibilities": []
+    },
+    {
+      "id": "humhub-mail",
+      "name": "HumHub Messenger (mail) Module",
+      "url": "https://github.com/humhub/mail.git",
+      "marketplace_url": "https://marketplace.humhub.com/module/mail/developer",
+      "marketplace_id": "mail",
+      "checkout_dir": "humhub-mail",
+      "tag": "v3.4.8",
+      "commit_sha": "8d38a0f5968852f48c4c562615e95b34fef5f04a",
+      "commit_date": "2026-12-17T19:39:34+01:00",
+      "role": "Private 1:1 and group messaging (non-E2EE)",
+      "license": "AGPL-3.0-only",
+      "license_notes": "Root LICENSE missing; AGPL-3.0 text at docs/LICENCE.md; module.json and composer.json omit license; package.json uses deprecated AGPL-3.0 id.",
+      "install_method": "HumHub Marketplace or pinned release tarball mounted into /data/modules or /data/modules-custom",
+      "humhub_compat": {
+        "minVersion": "1.19",
+        "maxVersion": "1.19"
+      },
+      "security_review_status": "REVIEWED_WITH_FINDINGS",
+      "security_notes": "Fixes GHSA-hx69-px7q-rf37 (Stored XSS, 2026-03-05). Plaintext DB/SMTP storage (never claim E2EE). userMessageRestriction is unimplemented dead config. Hard-deleting creator wipes thread for all participants.",
+      "incompatibilities": [
+        "No built-in DM report action or per-message reply rate limiting."
+      ]
+    },
+    {
+      "id": "humhub-reportcontent",
+      "name": "HumHub Report Content Module",
+      "url": "https://github.com/humhub/reportcontent.git",
+      "marketplace_url": "https://marketplace.humhub.com/module/reportcontent/manual",
+      "marketplace_id": "reportcontent",
+      "checkout_dir": "humhub-reportcontent",
+      "tag": "v1.3.1",
+      "commit_sha": "94a99345e21ae8ca2073cecfc5960a0284cf7428",
+      "commit_date": "2026-10-13T20:31:56+02:00",
+      "role": "Baseline post/comment reporting queue (requires custom hardening before production moderation)",
+      "license": "AGPL-3.0-or-later",
+      "license_notes": "Declared in module.json; no root LICENSE file in repo. Compatible with AGPL-3.0-only when combined under AGPL-3.0-only.",
+      "install_method": "HumHub Marketplace or pinned release tarball; recommend custom SSS moderation module wrapping/replacing defective conflict-of-interest flows",
+      "humhub_compat": {
+        "minVersion": "1.19",
+        "maxVersion": null
+      },
+      "security_review_status": "REVIEWED_WITH_HIGH_FINDINGS",
+      "security_notes": "High COI bugs in v1.3.1: (1) comment report checks parent post author instead of comment author; (2) Space queue leaks system_admin_only=1 reports and reporter identity to Space staff; (3) AdminController permits delegated ManageSettings users to inspect private Space report excerpts; (4) no audit log or user/Space/DM reporting.",
+      "incompatibilities": [
+        "Cannot be used unmodified for high-trust conflict-of-interest moderation in Stage 02/04."
+      ]
+    },
+    {
+      "id": "space-web-kit",
+      "name": "Space Web Kit (SWK)",
+      "url": "https://github.com/cryals/space-web-kit.git",
+      "checkout_dir": "space-web-kit",
+      "tag": "main",
+      "commit_sha": "999c45910fb98381a19360d04666d2ecb1446fd3",
+      "commit_date": "2026-12-23T22:56:29+03:00",
+      "role": "Design system tokens, SCSS grammar, M3E motion system, component reference",
+      "license": "MIT",
+      "license_notes": "Copyright (c) 2026 cryals. Contains zero SS14/TGstation game textures. References Google Fonts Inter & JetBrains Mono (SIL OFL 1.1) and material-symbols (Apache-2.0).",
+      "install_method": "Reference checkout + selective SCSS/token adaptation into Stage 03 HumHub theme (no SPA rewrite)",
+      "security_review_status": "REVIEWED_CLEAN",
+      "security_notes": "package.json contains zero preinstall/postinstall/prepare lifecycle scripts. pnpm install --frozen-lockfile and tsc --noEmit && vite build verified cleanly.",
+      "incompatibilities": [
+        "Full material-symbols-sharp.woff2 bundle is 3.56 MB (must subset or use inline SVGs in SSS).",
+        "Three prefers-reduced-motion defects and z-index collision (50..100 vs Bootstrap 1020..1080) must be corrected during Stage 03 adaptation."
+      ]
+    }
+  ],
+  "container_images": [
+    {
+      "service": "humhub",
+      "image": "humhub/humhub",
+      "tag": "1.19.6",
+      "build_tag_verified": "1.19.6-20261218064116-52e49db",
+      "digest": "sha256:c73f024bfa5841d018a29fb50caf3ee60c1da74fbaf32e21159ea8165e3af8a4",
+      "published_utc": "2026-12-18T06:44:20Z",
+      "license": "AGPL-3.0-only OR LicenseRef-HumHub-Commercial",
+      "notes": "Matches humhub/humhub v1.19.6 commit 52e49db verbatim; bundles FrankenPHP (PHP 8.4), Caddy, cron scheduler, queue workers, and Mercure."
+    },
+    {
+      "service": "db",
+      "image": "mariadb",
+      "tag": "11.8",
+      "digest": "sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8",
+      "published_utc": "2026-12-16T08:36:17Z",
+      "license": "GPL-2.0-only",
+      "notes": "MariaDB 11.8 LTS with utf8mb4_unicode_ci and InnoDB; internal Compose network only (no host port exposure)."
+    },
+    {
+      "service": "redis",
+      "image": "redis",
+      "tag": "7.4-alpine",
+      "digest": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+      "published_utc": "2026-11-12T00:05:07Z",
+      "license": "RSALv2 / SSPLv1 (consider Valkey in production if strict OSI license required)",
+      "notes": "Used strictly for Yii cache and queue (predis/predis v3.8.1); sessions remain in MariaDB user_http_session. Internal network only."
+    },
+    {
+      "service": "mailpit",
+      "image": "axllent/mailpit",
+      "tag": "v1.35.1",
+      "digest": "sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721",
+      "published_utc": "2026-12-13T07:30:59Z",
+      "license": "MIT",
+      "notes": "Local development and CI SMTP sink (SMTP 1025 internal, Web UI / REST API bound to 127.0.0.1:8025 only)."
+    }
+  ]
+}
