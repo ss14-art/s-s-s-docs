@@ -35,14 +35,15 @@ jobs:
           import os, re, subprocess, sys
 
           title = os.environ["PR_TITLE"].strip()
-          title_rx = re.compile(
-              r"^\[(Feature|Fix|Tweak|Infra|Security|Docs|Skills|Refactor|Chore)\] [A-Z][^\r\n]{4,100}$"
-          )
+          types = "Feature|Fix|Tweak|Infra|Security|Docs|Skills|Refactor|Chore"
+          title_rx = re.compile(rf"^\[({types})\] [A-Z][^\r\n]{{7,100}}$")
           errors = []
+          if title.endswith("."):
+              errors.append(f"PR title must not end with a period: '{title}'.")
           if not title_rx.match(title):
               errors.append(
                   f"Invalid PR title: '{title}'. "
-                  "Expected '[Type] Short English imperative summary' where Type is one of "
+                  "Expected '[Type] Concise English imperative summary' where Type is one of "
                   "Feature, Fix, Tweak, Infra, Security, Docs, Skills, Refactor, Chore."
               )
 
@@ -52,16 +53,32 @@ jobs:
               ["git", "log", "--format=%s", f"{base_sha}..{head_sha}"], text=True
           ).splitlines()
 
-          banned = {"fix", "update", "wip", "test", "changes", "misc", "tmp", "stuff"}
+          banned = {
+              "fix", "fixes", "update", "updates", "wip", "test", "tests",
+              "changes", "misc", "tmp", "temp", "stuff", "cleanup", "asdf",
+          }
+          conventional_rx = re.compile(
+              r"^(?:feat|fix|chore|docs|refactor|style|test|build|ci|perf)(?:\([^)]+\))?!?:",
+              re.IGNORECASE,
+          )
           commit_rx = re.compile(
-              r"^(?:(?:\d+(?:\.\d+)*\. )|(?:\[(?:Feature|Fix|Tweak|Infra|Security|Docs|Skills|Refactor|Chore)\] ))?[A-Z][A-Za-z0-9][^\r\n]{6,120}$"
+              rf"^(?:(?:\d+\. |\d+(?:\.\d+)+\.? )|(?:\[(?:{types})\] ))?[A-Z][A-Za-z0-9][^\r\n]{{6,120}}$"
           )
           for subj in subjects:
               s = subj.strip()
-              if s.lower() in banned or not commit_rx.match(s):
+              if s.startswith("Merge ") or s.startswith("Revert "):
+                  continue
+              if s.lower() in banned:
+                  errors.append(f"Generic commit subject is forbidden: '{s}'.")
+              elif conventional_rx.match(s):
                   errors.append(
-                      f"Invalid commit subject: '{s}'. Use a concise English subject "
-                      "(numbered '1. ...' / '1.2 ...', '[Type] ...', or imperative sentence >= 8 chars)."
+                      f"Avoid Conventional Commits prefix in '{s}'. "
+                      "Use numbered ('1. ...' / '1.2 ...'), '[Type] ...', or imperative English."
+                  )
+              elif not commit_rx.match(s):
+                  errors.append(
+                      f"Invalid commit subject: '{s}'. Expected concise English subject "
+                      "(numbered '1. ...' / '1.2 ...', '[Type] ...', or uppercase imperative >= 8 chars)."
                   )
 
           if errors:
