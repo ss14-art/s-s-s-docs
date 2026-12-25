@@ -73,3 +73,6 @@ nav:
       - HumHub Code Map: HUMHUB_MAP.md
       - Feature Matrix: FEATURE_MATRIX.md
       - Permissions & ACL Audit: PERMISSIONS.md
+  - Design System:
+      - SWK Inventory & Tokens: SWK_INVENTORY.md
+      - Asset & License Register: ASSET_REGISTER.md
