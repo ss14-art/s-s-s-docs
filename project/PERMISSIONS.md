@@ -63,7 +63,7 @@ Server-side access control is mandatory across every surface (streams, profiles,
 
 8. **`DM-01` — Messenger Non-E2EE Plaintext Storage, Email Excerpts & Impersonation Gap**:
    - **Evidence**: `humhub-mail` stores messages plaintext in MariaDB and sends full HTML body + non-expiring file JWTs in email notifications (`MessageNotification::sendMail()`). `DownloadAction` lacks `RULE_DENY_IMPERSONATED`, while core `Impersonation::$allowPrivateContentAccess` defaults to `true`.
-   - **SSS Mitigation (Stage 01/02)**: Never advertise E2EE; pin `HUMHUB_CONFIG__MODULES__USER__IMPERSONATION__ALLOW_PRIVATE_CONTENT_ACCESS=false` (and disable impersonation in SSS policy); review/suppress DM body excerpts in email notifications in Stage 02.
+   - **SSS Mitigation (Stage 01/02)**: Never advertise E2EE; pin `HUMHUB_CONFIG__MODULES__ADMIN__ALLOW_USER_IMPERSONATE=false` (disables impersonation entirely; verified in live CI — note `Impersonation::$allowPrivateContentAccess` sits on web-only `components.user.impersonation`); review/suppress DM body excerpts in email notifications in Stage 02.
 
 9. **`FILE-01` — Non-Expiring Email Download JWTs & `File::canView()` Fail-Open Default**:
    - **Evidence**: `DownloadAction::generateDownloadToken()` issues HS256 JWTs (`iss: 'dld-token-v1'`) without an `exp` claim (though 1.19.6 verifies `STATUS_ENABLED`). `File::canView()` (`modules/file/models/File.php:316`) returns `true` for attached models that do not implement `ViewableInterface` or inherit `ContentActiveRecord`.

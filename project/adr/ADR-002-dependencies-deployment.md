@@ -28,7 +28,7 @@ SSS targets a single maintainable modular monolith (no Kubernetes, microservices
    - Custom modules mount into `/data/modules-custom/<module-id>` (searched before marketplace `/data/modules`).
    - Custom themes mount into `/data/themes/<theme-name>` (never named `HumHub`).
    - Web-only Yii config (such as `REQUEST__TRUSTED_HOSTS`) MUST use `HUMHUB_WEB_CONFIG__*`, never `HUMHUB_CONFIG__*`, to avoid crashing `/app/yii`.
-   - Security defaults pinned immediately: `HUMHUB_CONFIG__MODULES__USER__INCLUDE_EMAIL_IN_SEARCH=false` and `HUMHUB_CONFIG__MODULES__USER__IMPERSONATION__ALLOW_PRIVATE_CONTENT_ACCESS=false`.
+   - Security defaults pinned immediately: `HUMHUB_CONFIG__MODULES__USER__INCLUDE_EMAIL_IN_SEARCH=false` and `HUMHUB_CONFIG__MODULES__ADMIN__ALLOW_USER_IMPERSONATE=false` (verified in live Linux CI; note that `Impersonation::$allowPrivateContentAccess` belongs to web-only component `HUMHUB_WEB_CONFIG__COMPONENTS__USER__IMPERSONATION__ALLOW_PRIVATE_CONTENT_ACCESS`).
 5. **Documentation Separation via Optional Submodule**:
    - Engineering documentation lives in standalone public repository `ss14-art/s-s-s-docs` (MkDocs Material + GitHub Pages CI/CD) and mounts as an optional Git submodule at `docs/` inside `ss14-art/s-s-s`.
    - Upstream source references remain outside both repos in `../sss-reference/`.
