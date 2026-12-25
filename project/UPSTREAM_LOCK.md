@@ -18,7 +18,7 @@ All upstream research checkouts live outside the `ss14-art/s-s-s` repository and
 ### Official Marketplace Mapping Verification
 
 - **Messenger (`mail`)**: Verified directly from `https://marketplace.humhub.com/module/mail/developer` -> `https://github.com/humhub/mail`. `module.json` pins `"humhub": {"minVersion": "1.19", "maxVersion": "1.19"}` — confirmed compatible with `v1.19.6`.
-- **Report Content (`reportcontent`)**: Verified directly from `https://marketplace.humhub.com/module/reportcontent/manual` and `/developer` -> `https://github.com/humhub/reportcontent`. `module.json` pins `"humhub": {"minVersion": "1.19"}` — technically compatible with `v1.19.6`, **but** code audit found high-severity conflict-of-interest defects (see `PERMISSIONS.md`).
+- **Report Content (`reportcontent`)**: Verified directly from `https://marketplace.humhub.com/module/reportcontent/manual` and `/developer` -> `https://github.com/humhub/reportcontent`. `module.json` pins `"humhub": {"minVersion": "1.19"}` — technically compatible with `v1.19.6`, **but** code audit found high-severity conflict-of-interest defects (see [PERMISSIONS.md](PERMISSIONS.md)).
 
 ### Runtime vs Source Alignment Proof
 
@@ -50,7 +50,7 @@ The official Docker Hub tag `humhub/humhub:1.19.6` resolves to the identical dig
 - `GHSA-hx69-px7q-rf37` (High, `2026-03-05`): Stored XSS in Messenger — **patched prior to v3.4.8**.
 
 ### Report Content (`humhub/reportcontent` `v1.3.1`)
-- Zero published GitHub Security Advisories, **but** our Stage 01 code audit uncovered 4 high-severity conflict-of-interest and authorization defects documented in `PERMISSIONS.md`.
+- Zero published GitHub Security Advisories, **but** our Stage 01 code audit uncovered 4 high-severity conflict-of-interest and authorization defects documented in [PERMISSIONS.md](PERMISSIONS.md).
 
 ## License Hygiene & Missing Upstream Notices
 

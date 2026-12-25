@@ -70,3 +70,6 @@ nav:
   - Architecture:
       - ADR-001 HumHub & SSR: adr/ADR-001-humhub-ssr.md
       - ADR-002 Dependencies & Deployment: adr/ADR-002-dependencies-deployment.md
+      - HumHub Code Map: HUMHUB_MAP.md
+      - Feature Matrix: FEATURE_MATRIX.md
+      - Permissions & ACL Audit: PERMISSIONS.md
