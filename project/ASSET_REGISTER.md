@@ -19,7 +19,7 @@ All seven owner-provided files in `assets/` were inventoried and preserved untou
 | **Red letter "S"** | `cryals` using `Lakki Reddy` typeface outlines | `SIL OFL 1.1` (font; outlines permitted in logos) -> composite artwork `CC-BY-SA-4.0` | `cryals` (font: Lakki Reddy, SIL OFL 1.1) |
 
 !!! warning "Two Actionable Brand Findings for Stage 03"
-    1. **Attribution discrepancy**: `assets/author.txt` currently lists `Errant-4` (PR submitter) without naming `AftrLite` (copyright holder recorded in SS14 `Resources/Textures/Logo/attribution.yml`) and omits the explicit `CC-BY-SA-4.0` URL and modification notice. Tracked in `OWNER_DECISIONS.md` to update credits before public launch.
+    1. **Attribution discrepancy**: `assets/author.txt` currently lists `Errant-4` (PR submitter) without naming `AftrLite` (copyright holder recorded in SS14 `Resources/Textures/Logo/attribution.yml`) and omits the explicit `CC-BY-SA-4.0` URL and modification notice. Tracked in [OWNER_DECISIONS.md](OWNER_DECISIONS.md) to update credits before public launch.
     2. **Light-mode contrast**: As shown in the preview above, the white `"SPACE"` lettering vanishes against light surfaces (`#eef1f7`). In Stage 03 light mode, either render the wordmark inside a dark Navy header badge or supply a dark-ink light-mode variant (also under `CC-BY-SA-4.0`).
 
 ## Reuse Classification Summary

@@ -76,3 +76,7 @@ nav:
   - Design System:
       - SWK Inventory & Tokens: SWK_INVENTORY.md
       - Asset & License Register: ASSET_REGISTER.md
+  - Product & Security:
+      - Requirements Matrix: REQUIREMENTS.md
+      - Threat Model: THREAT_MODEL.md
+      - Owner Decisions: OWNER_DECISIONS.md
