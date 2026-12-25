@@ -50,6 +50,12 @@ All 9 project skills are derived directly from pinned Stage 01 source code (`hum
 | `sss-moderation-security` | Human-led moderation, `reportcontent` COI defects, audit log, immediate session revocation | Verified against `humhub` `52e49dba` & `reportcontent` `94a99345` sources |
 | `sss-release-ops` | Pinned digest upgrades, backup/restore, rollback, secrets hygiene, AGPL §13 compliance | Verified against `humhub-docker` `3ad732ed` (`humhub-backup.sh`, `humhub-startup.sh`) |
 
+## Installed External Workspace Plugins (Submodules)
+
+| Plugin | Source | Pinned SHA | License | Security Review & Usage Scope |
+| --- | --- | --- | --- | --- |
+| **Gemini DemoLab** | `https://github.com/google-gemini/demolab` (`.agents/plugins/demolab`) | `19edd061dae1c4d792928177b7b8a16f0de8e7b6` | `Apache-2.0` | **Approved & installed via submodule** (owner requested for future work). Audited full tree: zero `hooks.json`, zero `mcp_config.json`, zero install lifecycle scripts. Bundles `deep-research`, `research-visuals`, `gemini-frontend-design`, `nano-banana-parallax`. Does **not** override the Stage 03 SWK / HumHub SSR visual contract unless explicitly requested. |
+
 ## Update Policy
 
 Whenever any commit SHA or image digest in [`upstream-lock.json`](upstream-lock.json) changes:
