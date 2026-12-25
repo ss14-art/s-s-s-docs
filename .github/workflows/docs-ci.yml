@@ -3,6 +3,7 @@ name: Docs Strict Validation CI
 on:
   pull_request:
     branches: [main]
+    types: [opened, edited, synchronize, reopened]
   workflow_dispatch:
 
 permissions:
@@ -14,12 +15,62 @@ concurrency:
 
 jobs:
   validate:
-    name: Validate MkDocs Strict Build
+    name: Validate MkDocs Strict Build & Naming Policy
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate PR title and commit naming policy
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess, sys
+
+          title = os.environ["PR_TITLE"].strip()
+          title_rx = re.compile(
+              r"^\[(Feature|Fix|Tweak|Infra|Security|Docs|Skills|Refactor|Chore)\] [A-Z][^\r\n]{4,100}$"
+          )
+          errors = []
+          if not title_rx.match(title):
+              errors.append(
+                  f"Invalid PR title: '{title}'. "
+                  "Expected '[Type] Short English imperative summary' where Type is one of "
+                  "Feature, Fix, Tweak, Infra, Security, Docs, Skills, Refactor, Chore."
+              )
+
+          base_sha = os.environ["BASE_SHA"]
+          head_sha = os.environ["HEAD_SHA"]
+          subjects = subprocess.check_output(
+              ["git", "log", "--format=%s", f"{base_sha}..{head_sha}"], text=True
+          ).splitlines()
+
+          banned = {"fix", "update", "wip", "test", "changes", "misc", "tmp", "stuff"}
+          commit_rx = re.compile(
+              r"^(?:(?:\d+(?:\.\d+)*\. )|(?:\[(?:Feature|Fix|Tweak|Infra|Security|Docs|Skills|Refactor|Chore)\] ))?[A-Z][A-Za-z0-9][^\r\n]{6,120}$"
+          )
+          for subj in subjects:
+              s = subj.strip()
+              if s.lower() in banned or not commit_rx.match(s):
+                  errors.append(
+                      f"Invalid commit subject: '{s}'. Use a concise English subject "
+                      "(numbered '1. ...' / '1.2 ...', '[Type] ...', or imperative sentence >= 8 chars)."
+                  )
+
+          if errors:
+              print("Naming policy check FAILED:", file=sys.stderr)
+              for err in errors:
+                  print(f"  - {err}", file=sys.stderr)
+              sys.exit(1)
+          print(f"Naming policy PASSED (PR title + {len(subjects)} commit(s)).")
+          PY
 
       - name: Set up Python
         uses: actions/setup-python@v5
