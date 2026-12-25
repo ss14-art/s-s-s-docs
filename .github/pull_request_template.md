@@ -1,3 +1,10 @@
+<!--
+PR Title format (enforced by CI):
+  [Type] Short English imperative summary
+Allowed prefixes: [Docs], [Feature], [Fix], [Tweak], [Infra], [Security], [Skills], [Refactor], [Chore]
+Example: [Docs] Add Stage 02 moderation ACL verification plan
+-->
+
 ## Summary
 
 <!-- Describe what documentation was added or updated and why. Keep it self-contained without chat history. -->
