@@ -18,3 +18,7 @@ mkdocs serve
 ## Public Repository Policy
 
 This repository is public to support GitHub Pages deployment. Never commit secrets, credentials, tokens, private user data, private URLs, or unlicensed third-party assets here.
+
+## Contributing & Pull Requests
+
+Never push directly to `main`. Deliver all changes via small, focused Pull Requests in English with a filled PR template and green CI. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the full workflow and CI-enforced naming rules.
