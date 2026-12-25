@@ -34,7 +34,7 @@ The official Docker Hub tag `humhub/humhub:1.19.6` resolves to the identical dig
 | `mailpit` | `axllent/mailpit:v1.35.1` | `sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721` | `2026-12-13` | `MIT` | Local development and CI SMTP sink |
 
 !!! note "Redis vs Valkey Licensing Note"
-    Redis 7.4 uses RSALv2/SSPLv1 (source-available, not OSI open source). Because HumHub connects via pure-PHP `predis/predis v3.8.1` using standard RESP protocol, switching to OSI-licensed `valkey/valkey:8-alpine` for production requires zero PHP changes and is tracked in `OWNER_DECISIONS.md`.
+    Redis 7.4 uses RSALv2/SSPLv1 (source-available, not OSI open source). Because HumHub connects via pure-PHP `predis/predis v3.8.1` using standard RESP protocol, switching to OSI-licensed `valkey/valkey:8-alpine` for production requires zero PHP changes and is tracked in [OWNER_DECISIONS.md](OWNER_DECISIONS.md).
 
 ## Security Advisories Verified (HumHub v1.19.6 & Modules)
 
