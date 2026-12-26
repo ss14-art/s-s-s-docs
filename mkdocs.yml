@@ -82,10 +82,22 @@ nav:
       - Theme Architecture & Overrides: THEME_OVERRIDES.md
       - Asset & License Register: ASSET_REGISTER.md
   - Product & Security:
+      - Release Scope (1.0.0-rc.1): RELEASE_SCOPE.md
       - Requirements Matrix: REQUIREMENTS.md
+      - Security Review: SECURITY_REVIEW.md
+      - Load & Performance Report: LOAD_TEST.md
       - Threat Model: THREAT_MODEL.md
       - Owner Decisions: OWNER_DECISIONS.md
+  - Operations & Release:
+      - Release Notes (1.0.0-rc.1): ops/RELEASE_NOTES.md
+      - Installation Guide: ops/INSTALL.md
+      - Upgrade Guide: ops/UPGRADE.md
+      - Backup & Restore Runbook: ops/BACKUP_RESTORE.md
+      - Rollback Guide: ops/ROLLBACK.md
+      - Operations & Incident Runbook: ops/OPERATIONS.md
+      - Moderator Guide: ops/MODERATOR_GUIDE.md
   - Handoffs:
       - 01 Initialization: handoffs/01-initialization.md
       - 02 MVP: handoffs/02-mvp.md
       - 03 Space Web Kit: handoffs/03-swk.md
+      - 04 Release Candidate: handoffs/04-release-candidate.md

@@ -1,0 +1,54 @@
+# Defensive Security Review (`SECURITY_REVIEW.md`)
+
+> Stage: `04-rc` (`1.0.0-rc.1`) | Review Date: `2026-12-26` | Candidate SHA: [`0bb6db3`](https://github.com/ss14-art/s-s-s/commit/0bb6db3bad90fdede07e1f4c5c9d3fc1e63b27d2) | Live CI Evidence: [`51984187642`](https://github.com/ss14-art/s-s-s/actions/runs/51984187642)
+
+## Scope & Disclaimer
+
+This review evaluates the attack surface of Space Station Social (`HumHub CE v1.19.6` core configuration, custom modules `sss-access`, `sss-social`, `sss-moderation`, `sss-media`, `sss-theme`, `sss-diagnostics`, `humhub/mail`, `themes/space-station-social`, Compose/Caddy/MariaDB/Redis infrastructure, encrypted backups, and pinned dependencies) on isolated disposable test environments with synthetic accounts only.
+
+Checks are organized using **OWASP ASVS** verification domains as an engineering checklist. **This document is an internal engineering security review and does NOT constitute formal third-party penetration testing or OWASP ASVS certification.**
+
+## 1. Eight-Domain Verification Matrix
+
+| Test ID | Domain | Control / Verification Scope | Expected Outcome | Actual Result | Evidence & Remediation |
+| --- | --- | --- | --- | --- | --- |
+| `SEC-A1` | **Auth** | Mandatory username + password + TOTP (`OD-06`); replay rejection; 8 single-use recovery codes; bcrypt timing parity on unknown accounts | Replay & invalid OTP rejected; recovery codes single-use; reserved handles denied | `PASS` | `E01`, `E02`, `modules/sss-access/tests/factor.php` (`51984187642`) |
+| `SEC-A2` | **Auth** | Immediate session & `auth_key` revocation on logout, password reset, device replacement, deactivation, temp suspension, and soft deletion | Prior sessions invalidated immediately without waiting 4h idle timeout | `PASS` | `E02`, `E13`, `R05`, `R07` (`51984187642`) |
+| `SEC-A3` | **Auth** | Redis-backed auth & appeal rate limits (`80`/IP, `12`/name, `8` signup/IP per 5 min; `40`/IP, `12`/name on `/sss-moderation/appeal`) + `safeReturnUrl()` open-redirect defense | Bursts return HTTP `429`; foreign hosts/schemes/userinfo/auth-loops fallback to `/dashboard/dashboard` | `PASS` | `E01`, `E02`, `factor.php`, `AppealController::limit()` (`51984187642`) |
+| `SEC-A4` | **Auth** | Privileged admin MFA & recovery | All accounts including `SuperAdmin` enforce TOTP + 8 recovery codes; maintenance mode requires admin TOTP sign-in | `PASS` | `E01`, `R10` (`51984187642`) |
+| `SEC-Z1` | **Authorization** | Guest & Space ACL (`VISIBILITY_ALL` vs `REGISTERED_ONLY` vs `NONE`), profile privacy, bilateral blocks, notification entry link revocation | Non-public Spaces, private posts, private attachments, and revoked notification entries return `401`/`403`/`404` with zero slug/content leak | `PASS` | `E06–E08`, `E10`, `R04` (`51984187642`) |
+| `SEC-Z2` | **Authorization** | Messenger DM participant isolation & `DM-03` single-message report boundary | Non-participants (including Space mods and global staff) cannot open DMs or DM attachments (`403`/`404`); `DM-03` shares strictly 1 message (`<= 1000` chars) to global queue only; Space mod gets `403` on DM evidence | `PASS` | `E09`, `R05` (`51984187642`) |
+| `SEC-Z3` | **Authorization** | Moderation role separation, COI recusal, optimistic-lock race, independent appeals, and audit viewer separation | Space mods cannot read global/DM/escalated cases; original decider gets `403` on appeal decision; concurrent claim race yields 1 winner + 1 `409 Conflict`; `GlobalMod` without `ViewAuditLog` gets `403` on audit view/export; third-party IDOR appeal gets `403` | `PASS` | `E11–E13`, `R05`, `R06`, `R08`, `review.php` (`51984187642`) |
+| `SEC-Z4` | **Authorization** | Live server-side sanction enforcement (`global_mute`, `space_restrict`, `temp_suspend`, `deactivate`) & UTC request-time expiry | Muted/restricted users can read public content but get `403` on writes; backdated `ends_at` lifts immediately on request without waiting for cron | `PASS` | `R05` (`51984187642`) |
+| `SEC-I1` | **Input** | Stored/reflected XSS probe in report details, profile fields, posts, comments; HTML escaping; mass-assignment rejection on sanction durations & theme preferences | `<script>window.__sssXss=1</script>` never executes; arbitrary `duration=9999d` returns `400`; invalid theme tokens sanitized to allowlist defaults | `PASS` | `E03`, `E14`, `V06`, `R08` (`51984187642`) |
+| `SEC-I2` | **Input** | CSRF enforcement on state-changing POST endpoints (`privacy/export`, `sss-theme/preference/save`, posts, moderation, DMs) | Missing CSRF token rejected with HTTP `400` | `PASS` | `E14`, `V06`, `R08` (`51984187642`) |
+| `SEC-I3` | **Input** | SSRF prevention on link previews | `UrlOembed::setProviders([])` cleared during setup (`oembedProvidersCount === 0`); zero outbound server-side fetch on user URLs | `PASS` | `R04`, `SetupController.php` (`51984187642`) |
+| `SEC-F1` | **Files** | Raster MIME/signature validation, GD PNG/JPEG re-encoding (EXIF strip), size/dimension/pixel limits (`8 MiB`, `4096 px`, `12 MP`), active content block | SVG/HTML/polyglot/oversized uploads rejected; accepted PNG/JPEG re-encoded cleanly | `PASS` | `modules/sss-media/tests/raster.php`, `E14` (`51984187642`) |
+| `SEC-F2` | **Files** | Direct `/uploads/file/*` HTTP denial & private attachment/thumbnail ACL recheck on download | Caddy returns HTTP `403` on `/uploads/file/*`; private Space/DM downloads and thumbnails return `403`/`404` for unauthorized/expelled/blocked users with `Cache-Control: private, no-store` | `PASS` | Smoke step `[2/8]`, `E07`, `E09`, `E14`, `V06`, `R11` (`51984187642`) |
+| `SEC-N1` | **Infrastructure** | Strict wildcard-free nonce CSP & security headers (`infra/humhub/web.php`) | `script-src 'nonce-...' 'self'` (no `*`), `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`; zero CSP console errors across all E2E/SWK/RC flows | `PASS` | Smoke step `[8/8]`, `R08`, `R11` (`51984187642`) |
+| `SEC-N2` | **Infrastructure** | Cookie flags, trusted proxy validation (`SSS_TRUSTED_HOSTS`), web Marketplace disable, staging/prod isolation | `PHPSESSID` sets `HttpOnly` + `SameSite=Lax` (plus `Secure` under TLS); wildcard `SSS_TRUSTED_HOSTS` (`*`, `0.0.0.0/0`, `::/0`) rejected (`InvalidConfigException`); web `/marketplace/browse/index` blocked; staging/prod omit `sss-fixtures`, disable dev gallery (`404`), isolate DB/Redis on `internal: true` network with zero host ports | `PASS` | `R01`, `R08`, `R11`, `infra/humhub/web.php` (`51984187642`) |
+| `SEC-N3` | **Infrastructure** | Clean maintenance mode (`SssMaintenanceGate`) | HTML guests redirect `302 -> /sss-access/auth/index` (`HTTP 503` + `Retry-After: 300`, zero redirect loop); non-HTML gets `403`; `/sss-diagnostics/probe/health` stays `200`; PWA service worker exempt; `SuperAdmin` TOTP login succeeds | `PASS` | `R10` (`51984187642`) |
+| `SEC-B1` | **Abuse** | Per-account write/DM/report/appeal/export rate limits (`limits.php`, `E09`, `Review::submit`, `PrivacyController::actionExport`) + human-only moderation invariant | Burst writes/DMs/reports/appeals/exports return HTTP `429`; zero AI moderation, zero text auto-bans, zero game-ban imports | `PASS` | `limits.php`, `E09` live `429`, `R05` (`51984187642`) |
+| `SEC-D1` | **Dependencies** | Pinned OCI digests, locked Composer/npm audits (zero ignores), CycloneDX 1.5 SBOM, repo hygiene & secret scanner | `npm audit --audit-level=high`: `0` vulnerabilities; `composer audit --locked`: `0` advisories; `scripts/check_repo.py` passes (229 tracked paths); `SHA256SUMS.txt` verified | `PASS` | `repo-hygiene` & `R12` (`51984187642`) |
+| `SEC-P1` | **Privacy** | Self-scoped personal data export, account soft-deletion cleanup, authenticated HTML cache isolation, SEO/sitemap filtering, encrypted backup key separation | Export requires password + fresh TOTP, returns `Cache-Control: private, no-store`, excludes other users' DMs/secrets/reporters; self-delete enforces Space ownership transfer and purges sessions, `sss_factor`, and `evidence_excerpt`; backups encrypted with AES-256-CBC PBKDF2 (`200k` iters) and exclude `SSS_FACTOR_KEY`; `/app/yii sss-diag/metrics` and audit exports omit PII/DM bodies | `PASS` | `R03`, `R04`, `R05`, `R07` (`51984187642`) |
+
+## 2. Findings Caught & Fixed During Stage 04 Review
+
+1. **`RC-SEC-01` — SQL Transaction Rollback Discarded Denied Audit Events (Fixed in PR #41):**
+   - *Cause:* Writing `result = 'denied'` audit rows inside a DB transaction that subsequently threw `ForbiddenHttpException` / `ConflictHttpException` caused InnoDB to roll back the audit record.
+   - *Fix:* `Review.php` captures denied context and persists `Review::auditDenied()` in the outer `catch` block after transaction rollback, ensuring unauthorized claim/decide/evidence/appeal attempts are durably recorded.
+2. **`RC-SEC-02` — Core `MaintenanceModeGate` Redirect Loop & PWA ServiceWorker 403 (Fixed in PR #43 & PR #45):**
+   - *Cause:* Core `MaintenanceModeGate` redirects to `/user/auth/login`, which `sss-access/Guard` redirects to `/sss-access/auth/index`; furthermore, `GateManager` did not exempt `/sw-js` (`web/pwa-service-worker`), causing browser console 403s during maintenance.
+   - *Fix:* `SssMaintenanceGate` (`sortOrder = 49`) supersedes core `MaintenanceModeGate` regardless of module event order, routes cleanly to `/sss-access/auth/index` (`HTTP 503`), and registers `sss-diagnostics/probe/health`, `web/pwa-service-worker`, and `web/pwa-offline` as infrastructure routes.
+3. **`RC-SEC-03` — Outbound SSRF Surface via Core `UrlOembed` Providers (Fixed in PR #42):**
+   - *Cause:* Default HumHub OEmbed providers perform server-side HTTP fetches when previewing pasted links.
+   - *Fix:* `sss-social/setup/index` sets `UrlOembed::setProviders([])` (`oembedProvidersCount === 0`, verified in `R04`).
+4. **`RC-SEC-04` — Unchecked Wildcard CSP & Web Marketplace Mutation Surface (Fixed in PR #43):**
+   - *Cause:* Stock HumHub CSP includes `script-src * 'unsafe-inline'` and exposes the Marketplace UI to administrators.
+   - *Fix:* Read-only `/data/config/web.php` (`infra/humhub/web.php`) enforces wildcard-free nonce CSP (`script-src {{ nonce }} 'self'`), disables web Marketplace and REST API, and validates `SSS_TRUSTED_HOSTS` strictly against wildcards.
+
+## 3. Production Security Prerequisites (Owner-Owned Before Launch)
+
+- Provision real TLS termination behind `infra/proxy/Caddyfile.prod.example` (or external proxy) and set exact proxy CIDR in `SSS_TRUSTED_HOSTS` (`OD-07`).
+- Confirm HTTPS cookie `Secure` flag under live production domain before opening public registration.
+- Store `SSS_FACTOR_KEY` and `SSS_BACKUP_PASSPHRASE_FILE` in separate secret custody from database/volume backups ([ops/BACKUP_RESTORE.md](ops/BACKUP_RESTORE.md)).
