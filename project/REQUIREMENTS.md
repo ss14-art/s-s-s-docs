@@ -1,6 +1,6 @@
 # Product requirements and backlog
 
-Updated 2026-12-26 (`04-rc`, candidate `1.0.0-rc.1` @ `0bb6db3`, CI run `51984187642`). Stage 02–04 follow [OD-06](OWNER_DECISIONS.md), which supersedes email, SMTP and Mailpit scenarios. See [Release Scope](RELEASE_SCOPE.md) for the frozen `1.0.0-rc.1` matrix and [Stage 04 handoff](handoffs/04-release-candidate.md) for the `R01–R12` gate verdict.
+Updated 2026-12-26 (`05-release`, candidate `1.0.0-rc.2` @ `4d60e53`, CI runs `52000402172` and `52000402239`). Stage 02–05 follow [OD-06](OWNER_DECISIONS.md), which supersedes email, SMTP, and Mailpit scenarios. See [GO_NO_GO.md](GO_NO_GO.md), [PRE_RELEASE_VERIFICATION.md](release/PRE_RELEASE_VERIFICATION.md), and [Stage 05 handoff](handoffs/05-release.md) for current verification status.
 
 The Stage 02 brief supplies the IDs below. Compared with Stage 01, guest access moves from AUTH-03 to AUTH-01, registration from AUTH-01 to AUTH-02 and session revocation from AUTH-02 to AUTH-03. Deferred reactions and enhanced search move to FEED-05 and SEARCH-03. Selected-message reporting moves to DM-03, while DM-02 covers participant privacy. Historical finding IDs in [the ACL audit](PERMISSIONS.md) keep their original meaning.
 

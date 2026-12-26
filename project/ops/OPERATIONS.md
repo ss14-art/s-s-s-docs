@@ -28,8 +28,11 @@ Starter Prometheus alerting rules are provided in `infra/monitoring/alerts.examp
 - **Built-in HumHub scheduler (`HUMHUB_DOCKER__AUTOSTART_SCHEDULER=true`):** Automatically triggers `sss-moderation` hourly cleanup (`Sanction::expireAll()` and `Sanction::pruneExpiredEvidence()` — 30-day retention on single-item DM evidence excerpts). Note that sanction expiry is ALSO enforced live on every request (`Sanction::syncUserState()`), so cron lag never extends a temporary mute or suspension.
 - **Manual CLI maintenance helpers (if needed):**
   - `/app/yii sss-mod/expire` — synchronize expired timed sanctions immediately.
-  - `/app/yii sss-mod/prune-evidence` — purge expired evidence excerpts immediately.
+  - `/app/yii sss-mod/prune-evidence` — purge expired evidence excerpts immediately (automatically skips rows with `legal_hold = 1`).
+  - `/app/yii sss-mod/retention` — dry-run retention report summarizing proposed retention windows, expiring DM excerpts, and legal-hold counts.
+  - `/app/yii sss-mod/publish-policy <slug> <revision> [requires_acceptance]` — publish a new effective revision for an auto-discovered Markdown legal document in `modules/sss-moderation/legal/<slug>.md` (triggers user re-acceptance gate when `requires_acceptance=1`).
   - `/app/yii sss-mod/audit-export` — export sanitized moderation audit JSON (excludes reporter free-text details and DM excerpts).
+  - `/sss-moderation/rules/notices` — authorized global moderator review queue for copyright/illegal-content notices (`sss_legal_notice`).
 - **Daily off-host backup cron (host-level, pending `OD-07`):** Schedule `scripts/sss-ops.sh backup` daily with `SSS_BACKUP_PASSPHRASE_FILE` and alert on failure or backup age `> 26h`.
 
 ## 3. Incident Response Runbook
@@ -56,5 +59,5 @@ Starter Prometheus alerting rules are provided in `infra/monitoring/alerts.examp
 - Verify `/app/yii integrity/run`, `/app/yii sss-diag/health --json=1`, and key user/ACL checks before turning maintenance mode off (`scripts/sss-ops.sh maintenance off`).
 
 ### Phase 5: Notification & Postmortem
-- Notify the platform owner (`[PENDING OWNER CONTACT: OD-04]`) immediately on any Sev-1 security or personal-data breach and follow applicable legal breach-notification rules confirmed under `OD-04`.
+- Notify the platform owner (`[PENDING OWNER CONTACT: OD-04]`) immediately on any Sev-1 security or personal-data breach. Under **Republic of Moldova Law No. 195/2024 Art. 33(1)**, assess whether personal-data breach notification to CNPDCP (`https://datepersonale.md/`, `centru@datepersonale.md`) is required within **`72` hours** of awareness (and data-subject notification under **Art. 34** for high risk).
 - Publish a blameless internal postmortem within 72 hours documenting root cause, timeline (UTC), user impact, and preventive regression test added to CI.

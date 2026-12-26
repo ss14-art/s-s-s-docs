@@ -1,6 +1,6 @@
 # Upstream Lock & Source Verification
 
-> Stage 01 upstream audit on `2026-12-25`, Stage 02 runtime and lockfile comparison on `2026-12-26` | Machine-readable manifest: [`upstream-lock.json`](upstream-lock.json)
+> Stage 01 upstream audit on `2026-12-25`, Stage 02–05 runtime and lockfile verification on `2026-12-26` | Machine-readable manifest: [`upstream-lock.json`](upstream-lock.json)
 
 All upstream research checkouts live outside the `ss14-art/s-s-s` repository and runtime tree in `../sss-reference/` (read-only). No floating `latest` image tags are used anywhere in reproducible environments.
 
@@ -43,7 +43,12 @@ The runtime mounts the pinned `modules/mail` Git submodule read-only at `/data/m
 | --- | --- | --- | --- | --- | --- |
 | `humhub` | `humhub/humhub:1.19.6` | `sha256:c73f024bfa5841d018a29fb50caf3ee60c1da74fbaf32e21159ea8165e3af8a4` | `2026-12-18` | `AGPL-3.0-only` | App + FrankenPHP (PHP 8.4) + Caddy + cron + queue worker + optional Mercure (disabled) |
 | `db` | `mariadb:11.8` | `sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8` | `2026-12-16` | `GPL-2.0-only` | Primary relational database (`utf8mb4_unicode_ci`, InnoDB) |
-| `redis` | `redis:7.4-alpine` | `sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe` | `2026-11-12` | `RSALv2 / SSPLv1` | Cache, queue and application rate counters. Sessions use MariaDB. |
+| `redis` | `redis:7.4-alpine` | `sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe` | `2026-11-12` | `RSALv2 / SSPLv1` | Default cache, queue, and rate counters. Sessions use MariaDB. |
+| `redis` (optional override) | `valkey/valkey:8.0-alpine` | `sha256:7b26010f29512ef45b2b99dffe25714d79a9db2e47337b87e2243faef6b5f286` | `2026-12-26` verified | `BSD-3-Clause` | Optional OSI-licensed drop-in (`compose.valkey.override.yaml`, [ADR-003](adr/ADR-003-valkey-evaluation.md)), tested in CI `52000402239`. |
+
+## Bundled Typography Assets (Stage 05 OG Cards)
+
+- `modules/sss-social/assets/fonts/Inter-Regular.ttf`, `Inter-Bold.ttf`, and `OFL-1.1.txt` (`rsms/inter` v4.1 official static TTFs, `SIL-OFL-1.1`, Latin + Cyrillic; see [ASSET_REGISTER.csv](ASSET_REGISTER.csv)).
 
 !!! note "Redis vs Valkey Licensing Note"
     Redis 7.4 uses RSALv2/SSPLv1 (source-available, not OSI open source). Because HumHub connects via pure-PHP `predis/predis v3.8.1` using standard RESP protocol, switching to OSI-licensed `valkey/valkey:8-alpine` for production requires zero PHP changes and is tracked in [OWNER_DECISIONS.md](OWNER_DECISIONS.md).

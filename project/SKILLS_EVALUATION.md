@@ -1,6 +1,6 @@
 # Agent Skills Discovery & Evaluation
 
-> Verified date: `2026-12-25` | Canonical project skill root: `.agents/skills/<skill-name>/SKILL.md`
+> Verified date: `2026-12-26` | Canonical project skill root: `.agents/skills/<skill-name>/SKILL.md`
 
 ## Canonical Discovery Path Verification
 
@@ -48,7 +48,8 @@ All 9 project skills are derived directly from pinned Stage 01 source code (`hum
 | `sss-swk-motion` | M3E spatial/effects split, 4 motion profiles, reduced-motion defect fixes, GPU perf budget | Verified against `space-web-kit` `999c4591` SCSS/TS + live Expressive screenshot |
 | `sss-e2e-qa` | Headless background browser capture, test accounts, positive/negative ACL smoke tests | Headless background Chromium capture verified on SWK (0 errors); live HumHub E2E marked `UNVERIFIED/BLOCKED` locally until Stage 02 CI/Linux runner |
 | `sss-moderation-security` | Human-led moderation, `reportcontent` COI defects, audit log, immediate session revocation | Verified against `humhub` `52e49dba` & `reportcontent` `94a99345` sources |
-| `sss-release-ops` | Pinned digest upgrades, backup/restore, rollback, secrets hygiene, AGPL §13 compliance | Verified against `humhub-docker` `3ad732ed` (`humhub-backup.sh`, `humhub-startup.sh`) |
+| `sss-release-ops` | Pinned digest upgrades, immutable Docker image, Valkey override, backup/restore, rollback, secrets hygiene, AGPL §13 compliance | Verified against `humhub-docker` `3ad732ed` and CI `52000402239` |
+| `unslop` | Remove AI-slop UI tells (glows, gradients, eyebrows, badge clutter, emoji noise) and AI prose filler across SSS SSR views, OG cards, and docs | Audited upstream `heydamir/unslop` (`86c7e48a`, `CC-BY-4.0`) + `felipebasurto/unslop-ui` (`073666a5`, `MIT`); zero external scripts or network calls; installed at `.agents/skills/unslop/SKILL.md` |
 
 ## Installed External Workspace Plugins (Submodules)
 

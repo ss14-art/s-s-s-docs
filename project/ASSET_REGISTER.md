@@ -30,6 +30,11 @@ All seven owner-provided files in `assets/` were inventoried and preserved untou
 - **`blocked-license`**: `humhub/documentation` checkout (missing root `LICENSE`; All Rights Reserved — never copy verbatim prose/images).
 - **`unused`**: SWK README banners (`banner-dark.svg`, `banner-light.svg`).
 
+## Stage 05 Derived & Bundled Assets
+
+- **SWK Favicons (`themes/space-station-social/img/favicon.svg`, `favicon-512.png`, `favicon.ico`):** Derived from `assets/icon.svg` on SWK `nanotrasen` dark chamfer badge (`#1a1d27`/`#3a4259`/`#566182`), licensed under `CC-BY-SA-4.0` (`themes/space-station-social/img/ATTRIBUTION.txt`).
+- **OG Card Fonts (`modules/sss-social/assets/fonts/Inter-Regular.ttf`, `Inter-Bold.ttf`, `OFL-1.1.txt`):** Official static TTF releases from `rsms/inter` v4.1 (`SIL-OFL-1.1`, full Latin + Cyrillic) used by `OgCardRenderer.php` for `1200×630` PNG cards.
+
 ## Compliance Boundaries
 
 - **Never automatically declare third-party or `CC-BY-SA-4.0` assets as `AGPL-3.0-only`.** Keep brand media cleanly separated from `AGPL-3.0-only` HumHub/PHP code as an independent work in an aggregate, with full attribution in the site footer/credits page.

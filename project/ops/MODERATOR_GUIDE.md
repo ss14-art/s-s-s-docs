@@ -46,8 +46,11 @@ RESOLVED (non-dismiss) -> APPEALED -> IN_REVIEW -> RESOLVED (upheld | overturned
 
 Note: Account bans revoke authenticated sessions and restrict the account, but cannot prevent an anonymous person from reading explicitly public pages without logging in.
 
-## 5. Handling DM Evidence (`DM-03`) & Appeals
+## 5. Handling Community Rule Taxonomy (`CR-01`–`CR-08`), Legal Hold, DM Evidence & Appeals
 
-- Opening **View evidence** on a reported DM writes an audited `evidence_read` entry (`correlation_id`, actor, timestamp). Read evidence strictly for deciding that case; excerpts auto-expire after `30` days UTC (or immediately upon account deletion).
+- **Rule mapping (`modules/sss-moderation/Review.php`):** Every report maps server-side to a stable rule ID (`CR-01` Independence & Scope, `CR-02` Harassment / Hate / Doxxing, `CR-03` Child Safety — **auto-escalates `global_only = 1`**, `CR-04` Explicit NSFW / Non-Consensual Content, `CR-05` Real-World Violence & Self-Harm, `CR-06` Spam / Raids / Ban Evasion, `CR-07` Copyright & Attribution, `CR-08` Platform Security & Impersonation) and records the active `policy_version`.
+- **Legal hold (`legal_hold = 1`):** Cases flagged under legal hold (for urgent child safety, active legal notices, or statutory preservation) are automatically skipped by `Sanction::pruneExpiredEvidence()` and listed in `/app/yii sss-mod/retention`.
+- **Legal & copyright notices (`/sss-moderation/rules/notices`):** Review notices submitted through `/copyright` (`sss_legal_notice`) promptly under Moldovan Law No. 230/2022 and Law No. 284/2004; claimant contact details remain strictly confidential to authorized reviewers.
+- Opening **View evidence** on a reported DM writes an audited `evidence_read` entry (`correlation_id`, actor, timestamp). Read evidence strictly for deciding that case; excerpts auto-expire after `30` days UTC (or immediately upon account deletion unless `legal_hold = 1`).
 - Active users submit appeals from **My reports and notices** (`/sss-moderation/case/mine`). Suspended or deactivated users verify username + password + TOTP at `/sss-moderation/appeal/index` (which does **not** open a HumHub session) to read their sanction reason and submit one appeal.
 - An independent `ReviewAppeals` reviewer evaluates the appeal (`upheld` or `overturned`). Overturning a `hide` restores the soft-deleted post; overturning a `suspend`/`deactivate` reactivates the account (when no other active suspension/ban remains); hard-deleted content is never resurrected.

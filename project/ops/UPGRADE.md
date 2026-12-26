@@ -30,9 +30,11 @@ git submodule update --init modules/mail
 bash scripts/sss-dev.sh install-deps
 bash scripts/sss-ops.sh validate
 
-# 4. Pull pinned digests and recreate humhub (triggers humhub-startup.sh automatic migrations)
-docker compose --env-file "$SSS_ENV_FILE" -f "$SSS_COMPOSE_FILE" pull
-docker compose --env-file "$SSS_ENV_FILE" -f "$SSS_COMPOSE_FILE" up -d --wait --wait-timeout 150
+# 4. Pull or build the target immutable production image digest (or recreate humhub on staging)
+# For compose.prod.yaml (immutable image built from root Dockerfile):
+#   docker build --build-arg SSS_VERSION="<version>" --build-arg SSS_GIT_SHA="$(git rev-parse HEAD)" -t "sss-release:<version>" .
+#   (or update SSS_APP_IMAGE in .env.prod to the pinned GHCR digest and run `docker compose pull`)
+docker compose --env-file "$SSS_ENV_FILE" -f "$SSS_COMPOSE_FILE" up -d --no-build --wait --wait-timeout 150
 
 # 5. Re-apply idempotent setup invariants and verify migrations & integrity
 docker compose --env-file "$SSS_ENV_FILE" -f "$SSS_COMPOSE_FILE" exec -T humhub /app/yii sss-social/setup/index
