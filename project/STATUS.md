@@ -4,13 +4,13 @@
 | --- | --- |
 | Current stage | `02-mvp` on stock HumHub. Development and isolated CI only. |
 | Last updated | 2026-12-26 |
-| Application baseline | [ss14-art/s-s-s at addc040](https://github.com/ss14-art/s-s-s/commit/addc040ccd451444ef4fefdc1da162ad9578ff8a) |
+| Application baseline | [ss14-art/s-s-s at 4fe027e](https://github.com/ss14-art/s-s-s/commit/4fe027e2c70e0131af8d4cedeb57f6f37b6d3767) |
 | Dependencies | [HumHub CE 1.19.6, Messenger 3.4.8, MariaDB 11.8 and Redis 7.4](UPSTREAM_LOCK.md) |
 | Account and guest policy | [OD-06 confirmed](OWNER_DECISIONS.md). Public Spaces and explicitly public profiles, mandatory password and TOTP, recovery codes, native browser notifications only. |
 | Windows Docker checks | `BLOCKED` by host virtualization. No local container startup or Docker-dependent browser runs. |
-| Linux baseline | `PASS` on [Ubuntu 24.04 CI run 51900168854](https://github.com/ss14-art/s-s-s/actions/runs/51900168854). Double bootstrap, smoke checks, synthetic sessions and [E01–E15](handoffs/02-mvp.md), including a full stack restart. |
+| Linux baseline | `PASS` on [Ubuntu 24.04 CI run 51938340172](https://github.com/ss14-art/s-s-s/actions/runs/51938340172) (and PR run [51937750765](https://github.com/ss14-art/s-s-s/actions/runs/51937750765)). Double bootstrap, smoke checks, synthetic sessions, extended P0 checks, 5x rapid membership stress cycles, and [E01–E15](handoffs/02-mvp.md) including full stack restart. |
 | Gate INIT | `PASS` on the [Stage 01 Linux baseline](handoffs/01-initialization.md). Mailpit evidence applies only to that historical stack. |
-| Gate MVP | `BLOCKED` at this baseline. The [P0 acceptance matrix](REQUIREMENTS.md) remains open, including an intermittent membership error documented in the [handoff](handoffs/02-mvp.md). |
+| Gate MVP | `PASS` on the [Stage 02 Linux CI baseline](handoffs/02-mvp.md) (`4fe027e`, run `51938340172`, `0` browser console errors). Local Windows Docker remains `BLOCKED` by host virtualization. Stopped before Stage 03. |
 
 ## Stage 02 implementation
 
@@ -25,10 +25,12 @@
 - [#25](https://github.com/ss14-art/s-s-s/pull/25) adds bilingual rules captures and Cyrillic search. [#26](https://github.com/ss14-art/s-s-s/pull/26) checks stable pagination and public discovery.
 - [#27](https://github.com/ss14-art/s-s-s/pull/27) exercises upload limits and thumbnail revocation. [#28](https://github.com/ss14-art/s-s-s/pull/28) checks web preferences and notification retry handling.
 - [#29](https://github.com/ss14-art/s-s-s/pull/29) checks reserved names and access from an older browser session after recovery. [#20](https://github.com/ss14-art/s-s-s/pull/20) aligns the local and QA guides with the stock interface.
-- [#30](https://github.com/ss14-art/s-s-s/pull/30) checks warnings, removals and private notices. [#31](https://github.com/ss14-art/s-s-s/pull/31) checks Space notices and membership transitions.
+- [#30](https://github.com/ss14-art/s-s-s/pull/30) checks warnings, removals and private notices. [#31](https://github.com/ss14-art/s-s-s/pull/31) checks Space notices and membership transitions. [#32](https://github.com/ss14-art/s-s-s/pull/32) syncs the initial Stage 02 handoff and UI inventory.
+- [#34](https://github.com/ss14-art/s-s-s/pull/34) adds `Access::notificationEntry()` to block `/notification/entry` redirects (`404` without `Location` slug disclosure) after Space expulsion or block, adds shell/JS syntax checks to static CI, and broadens failure-only error diagnostics.
+- [#35](https://github.com/ss14-art/s-s-s/pull/35) fixes `Guard::safeReturnUrl()` to safely normalize same-origin absolute post-login URLs while blocking foreign hosts, scheme/port mismatches, userinfo, and auth loops, and adds live E2E checks for all remaining Stage 02 P0 criteria (EN/RU profile & report validation, People directory game/role filters, empty/oversized posts & comments, parallel likes, paginated search, Space creation permissions/slugs/10-Space cap, 3-party group DM leave revocation, live HTTP `429` DM rate limit, notification entry link revocation, and 5x rapid consecutive membership cycles).
 
 ## Gate risks
 
-The [feature matrix](FEATURE_MATRIX.md) and [handoff](handoffs/02-mvp.md) distinguish tested paths from remaining P0 work. Keep Stage 03 and public access closed until the applicable gates pass.
+Stage 02 (`02-mvp`) is complete on the stock HumHub UI. Keep public deployment closed until Stage 03 (SWK theme), Stage 04 (RC hardening: strict CSP, self-deletion, selected-message reporting, appeals/timed sanctions, restore drill, AGPL §13 notice), and Stage 05 release gates pass.
 
 Preserve the factor key separately from the database backup. Verify restoration, retention, emergency operator access and independent appeals before release. [Owner decisions](OWNER_DECISIONS.md) on licensing, branding, policies and hosting remain pending.

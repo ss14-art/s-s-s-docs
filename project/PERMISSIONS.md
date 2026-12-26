@@ -110,8 +110,9 @@ These rules describe the Stage 02 access policy. The [requirements](REQUIREMENTS
 
 11. **`PRIV-03` — Default PII Profile Fields & `FollowedUsersList` Hidden-User Leak**:
     - `InitialData.php` creates `street`, `zip`, `city`, `country`, `state`, `birthday`, `phone_*` with `visible=1` and `searchable=1`; `ProfileController::actionFollowedUsersList()` omits `->visible()` (can reveal `VISIBILITY_HIDDEN` followed accounts). `sss-social` disables the unused fields at setup and applies visibility filtering in user list widgets.
-12. **`NOTIF-01` — Unread Counter Side-Channel & `Notification::findUnseen()` OR Precedence**:
-    - `Notification::findUnseen()` (`Notification.php:281-283`) chains top-level `->orWhere(['IS', 'notification.seen', NULL])`; unread badge counts omit `isSourceViewableBy()` re-checks. Add regression test ensuring `seen` is never `NULL` and revoked Space items clear cleanly.
+12. **`NOTIF-01` — Unread Counter Side-Channel, Entry Redirect Disclosure & `Notification::findUnseen()` OR Precedence**:
+    - `Notification::findUnseen()` (`Notification.php:281-283`) chains top-level `->orWhere(['IS', 'notification.seen', NULL])`; unread badge counts omit `isSourceViewableBy()` re-checks; and `EntryController::actionIndex()` redirected to the target Space URL even after membership loss, exposing hidden Space slugs in the `302 Location` header.
+    - **SSS Mitigation (Stage 02 — Applied in PR #34/#35)**: `sss-social` registers `Access::notificationEntry()` on `EntryController::EVENT_BEFORE_ACTION`, returning `404` without a `Location` header whenever the notification source is no longer viewable, belongs to a hidden Space without current membership, or belongs to a blocked/inactive user (verified in E07). Keep checking `seen` non-null invariants in RC.
 13. **`AUTH-02` — Verified 1.19.6 `SafeBaseUrl` & Cookie Posture**:
     - `CVE-2026-158239` (`GHSA-c8w5-f2xj-p92c`) is patched in `v1.19.6` via `SafeBaseUrl::to()` across password reset, invites, email change, and admin approval — **provided DB `baseUrl` is configured accurately** and `TRUSTED_HOSTS` (web config only) never uses `0.0.0.0/0`.
     - Cookies (`PHPSESSID`, `_identity`, `_csrf`) enforce `HttpOnly=true`, `SameSite=Lax`, and automatic `Secure=true` under HTTPS.
