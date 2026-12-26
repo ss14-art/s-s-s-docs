@@ -1,8 +1,34 @@
 # Installation Guide (`INSTALL.md`)
 
-> Target Release Candidate: `1.0.0-rc.1` (`0bb6db3`) | Verified via `R01` & `R11` on Ubuntu 24.04 CI ([run `51984187642`](https://github.com/ss14-art/s-s-s/actions/runs/51984187642))
+> Target Release Candidate: `1.0.0-rc.2` | Verified via `R01`, `R11`, and immutable `Docker Release Image` smoke tests on Ubuntu 24.04 CI.
 
-This guide installs Space Station Social (SSS) as a digest-pinned single-host modular monolith on Linux (Docker Engine + Compose v2) for **staging** or **production** (after all Stage 05 owner approvals are signed off). Never deploy `compose.yaml` (development) or `modules/sss-fixtures/` to staging or production.
+This guide installs Space Station Social (SSS) as a digest-pinned single-host modular monolith on Linux (Docker Engine + Compose v2) for **staging** (`compose.staging.yaml`) or **production** (`compose.prod.yaml` using the immutable multi-stage `Dockerfile`, after all Stage 05 owner approvals are signed off). Never deploy `compose.yaml` (development) or `modules/sss-fixtures/` to staging or production.
+
+## 0. Production Immutable Image Build (`Dockerfile` & `compose.prod.yaml`)
+
+For production hosts, build or pull the self-contained immutable image built from the root `Dockerfile` (bakes `infra/php/99-sss.ini`, `infra/humhub/web.php`, pinned `modules/mail`, all production `modules/sss-*` + locked Composer `vendor/`, and `themes/space-station-social` under `/opt/sss/`, excluding `modules/sss-fixtures`, with zero host code bind mounts):
+
+```bash
+git clone https://github.com/ss14-art/s-s-s.git /srv/sss
+cd /srv/sss
+git checkout <pinned-release-sha>
+git submodule update --init modules/mail
+
+# Build the immutable image locally on the target Linux host (or pull an owner-published GHCR digest)
+docker build \
+  --build-arg SSS_VERSION="1.0.0-rc.2" \
+  --build-arg SSS_GIT_SHA="$(git rev-parse HEAD)" \
+  --build-arg SSS_BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  -t sss-release:1.0.0-rc.2 .
+
+cp .env.prod.example .env.prod
+chmod 600 .env.prod
+# Set SSS_APP_IMAGE=sss-release:1.0.0-rc.2 (or pinned GHCR digest) and replace all CHANGE_ME_* secrets.
+# Optional OSI Valkey 8.0 override (OD-08 / ADR-003): add `-f compose.valkey.override.yaml` to compose commands.
+docker compose --env-file .env.prod -f compose.prod.yaml up -d --no-build --wait --wait-timeout 150
+```
+
+The baked `/usr/local/bin/sss-entrypoint.sh` wrapper links `/data/themes/space-station-social -> /opt/sss/themes/space-station-social` and refreshes `/data/config/web.php` from `/opt/sss/config/web.php` on every container start without touching `/data/uploads` or `/data/config/dynamic.php`.
 
 ## 1. Prerequisites
 

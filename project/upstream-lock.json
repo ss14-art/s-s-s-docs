@@ -155,6 +155,15 @@
       "published_utc": "2026-11-12T00:05:07Z",
       "license": "RSALv2 / SSPLv1 (consider Valkey in production if strict OSI license required)",
       "notes": "Yii cache, queue and rate counters. Sessions remain in MariaDB user_http_session. Internal network only."
+    },
+    {
+      "service": "redis-valkey-override",
+      "image": "valkey/valkey",
+      "tag": "8.0-alpine",
+      "digest": "sha256:7b26010f29512ef45b2b99dffe25714d79a9db2e47337b87e2243faef6b5f286",
+      "published_utc": "2026-12-26T00:00:00Z",
+      "license": "BSD-3-Clause",
+      "notes": "Optional OSI-licensed drop-in enabled via compose.valkey.override.yaml (ADR-003); verified in CI run 52000402239."
     }
   ],
   "build_images": [

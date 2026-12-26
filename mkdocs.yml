@@ -1,5 +1,5 @@
 site_name: Space Station Social Docs
-site_description: Engineering documentation, architecture decisions, upstream research, and handoffs for Space Station Social (SSS).
+site_description: Engineering documentation, architecture decisions, legal governance, and release runbooks for Space Station Social (SSS).
 site_url: https://ss14-art.github.io/s-s-s-docs/
 repo_url: https://github.com/ss14-art/s-s-s-docs
 repo_name: ss14-art/s-s-s-docs
@@ -70,6 +70,7 @@ nav:
   - Architecture:
       - ADR-001 HumHub & SSR: adr/ADR-001-humhub-ssr.md
       - ADR-002 Dependencies & Deployment: adr/ADR-002-dependencies-deployment.md
+      - ADR-003 Valkey 8.0 Evaluation: adr/ADR-003-valkey-evaluation.md
       - HumHub Code Map: HUMHUB_MAP.md
       - Feature Matrix: FEATURE_MATRIX.md
       - Permissions & ACL Audit: PERMISSIONS.md
@@ -81,23 +82,35 @@ nav:
       - Motion Specification: MOTION_MAP.md
       - Theme Architecture & Overrides: THEME_OVERRIDES.md
       - Asset & License Register: ASSET_REGISTER.md
-  - Product & Security:
+  - Product & Legal:
       - Release Scope (1.0.0-rc.1): RELEASE_SCOPE.md
       - Requirements Matrix: REQUIREMENTS.md
       - Security Review: SECURITY_REVIEW.md
       - Load & Performance Report: LOAD_TEST.md
       - Threat Model: THREAT_MODEL.md
       - Owner Decisions: OWNER_DECISIONS.md
+      - Owner Actions Before Launch: OWNER_ACTIONS.md
+      - Moldova Legal Sources: legal/SOURCES.md
+      - Legal Requirements Matrix: legal/LEGAL_REQUIREMENTS_MATRIX.md
+      - Personal Data Inventory: legal/DATA_INVENTORY.md
+      - Open Legal Questions: legal/OPEN_LEGAL_QUESTIONS.md
   - Operations & Release:
-      - Release Notes (1.0.0-rc.1): ops/RELEASE_NOTES.md
+      - Release Report (1.0.0-rc.2): RELEASE_REPORT.md
+      - Go / No-Go Gate: GO_NO_GO.md
+      - Pre-Release Verification: release/PRE_RELEASE_VERIFICATION.md
+      - Deployment Record: DEPLOYMENT_RECORD.md
+      - Release Notes (1.0.0-rc.2): ops/RELEASE_NOTES.md
       - Installation Guide: ops/INSTALL.md
       - Upgrade Guide: ops/UPGRADE.md
       - Backup & Restore Runbook: ops/BACKUP_RESTORE.md
       - Rollback Guide: ops/ROLLBACK.md
       - Operations & Incident Runbook: ops/OPERATIONS.md
+      - Maintenance Plan: MAINTENANCE_PLAN.md
       - Moderator Guide: ops/MODERATOR_GUIDE.md
+      - Staff Roster Template: operations/STAFF_ROSTER.template.md
   - Handoffs:
       - 01 Initialization: handoffs/01-initialization.md
       - 02 MVP: handoffs/02-mvp.md
       - 03 Space Web Kit: handoffs/03-swk.md
       - 04 Release Candidate: handoffs/04-release-candidate.md
+      - 05 Release Packaging: handoffs/05-release.md
