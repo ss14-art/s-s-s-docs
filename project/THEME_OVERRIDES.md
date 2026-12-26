@@ -11,15 +11,16 @@ HumHub CE `v1.19.6` publishes everything inside an active theme folder except `v
 1. **Build workspace (repo-only, never mounted in Docker):** `themes/swk-build/` contains `package.json`, `package-lock.json`, `build.mjs`, modular SWK-adapted SCSS (`scss/{tokens,foundations,components,patterns,motion}/`), and `js/sss-ui.js`.
 2. **Runtime theme (read-only Docker mount):** `themes/space-station-social/` contains:
    - `scss/{variables.scss,build.scss,_root.scss,_theme.scss}` — HumHub-native `$baseTheme: "HumHub"` Sass bridge compiled by `ThemeHelper::buildCss()`.
-   - `css/sss-swk.min.css` — deterministic Dart Sass (`sass-embedded`) output built by `npm run build` in `themes/swk-build/`.
+   - `css/sss-swk.min.css` — deterministic pure-JS Dart Sass (`sass@2.3.0`) output built by `npm run build` in `themes/swk-build/`.
    - `fonts/*.woff2` + `fonts/LICENSES.txt` — self-hosted `Inter` & `JetBrains Mono` (`400–700`, `cyrillic` + `latin`, `SIL-OFL-1.1`).
    - `img/{logo-long.svg,logo-tall.svg,icon.svg,ATTRIBUTION.txt}` — owner-supplied `CC-BY-SA-4.0` brand logos with full attribution.
    - `js/sss-ui.js` — lightweight HumHub module (`humhub.module('sss.ui', ...)`, `initOnPjaxLoad = true`, zero React).
    - `views/` — minimal audited view overrides listed below.
 3. **Companion UI module (`modules/sss-theme/`):**
-   - Registers `SwkAsset` **only when `Yii::$app->view->theme->name === 'space-station-social'`**.
-   - Persists validated theme/mode/shape/motion preferences (`Preference.php`, `POST /sss-theme/preference/save`) via user settings + `SameSite=Lax` cookie so SSR renders `<html>` attributes at frame 0 with zero FOUC.
-   - Provides dev-only Component Gallery (`/sss-theme/gallery/index`), strictly gated to `SSS_ENV_MARKER === 'sss-dev-local'` and loopback `baseUrl` (`404` everywhere else).
+   - Registers `css/sss-swk.min.css` and `js/sss-ui.js` on `View::EVENT_END_BODY` (immediately before Yii2 flushes `$assetBundles` into rendered `<head>`/`<body>` tags) **only when `Yii::$app->view->theme->name === 'space-station-social'`**.
+   - Persists validated theme/mode/shape/motion preferences (`Preference.php`, `POST /sss-theme/preference/save`) via user settings + `HttpOnly`/`SameSite=Lax` cookie so SSR renders `<html>` attributes at frame 0 with zero FOUC.
+   - Provides progressive accessibility enhancement (`enhanceA11y()` in `js/sss-ui.js`) that normalizes positive upstream `tabindex` (`#activity-box-content`), non-standard `autocomplete` values, unlabeled search DatePicker/Select2 controls, and icon-only upstream links without editing HumHub core or `modules/mail`.
+   - Provides dev-only Component Gallery (`/sss-theme/gallery/index`), strictly gated to `SSS_ENV_MARKER === 'sss-dev-local'` and loopback `http://127.0.0.1[:port]` `baseUrl` (`404` everywhere else).
    - Performs zero ACL, authentication, moderation, or social model mutations.
 
 ## 2. Deterministic Build & Reproducibility (`V07`)
