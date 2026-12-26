@@ -1,6 +1,6 @@
 # Upstream Lock & Source Verification
 
-> Verified date: `2026-12-25` | Machine-readable manifest: [`upstream-lock.json`](upstream-lock.json)
+> Stage 01 upstream audit on `2026-12-25`, Stage 02 runtime and lockfile comparison on `2026-12-26` | Machine-readable manifest: [`upstream-lock.json`](upstream-lock.json)
 
 All upstream research checkouts live outside the `ss14-art/s-s-s` repository and runtime tree in `../sss-reference/` (read-only). No floating `latest` image tags are used anywhere in reproducible environments.
 
@@ -24,14 +24,26 @@ All upstream research checkouts live outside the `ss14-art/s-s-s` repository and
 
 The official Docker Hub tag `humhub/humhub:1.19.6` resolves to the identical digest as build tag `humhub/humhub:1.19.6-20261218064116-52e49db`, confirming that the PHP code running inside the container matches the exact audited `humhub/humhub` `v1.19.6` commit (`52e49dbab8b0bffd2c32f33b68967f446381e1ee`).
 
+## Stage 02 module dependencies
+
+The runtime mounts the pinned `modules/mail` Git submodule read-only at `/data/modules-custom/mail`. Initialize it with `git submodule update --init modules/mail` before starting the stack. Messenger provides private conversations. The owner disabled email delivery, SMTP and Mailpit under [OD-06](OWNER_DECISIONS.md). Report Content remains a reference checkout because of the recorded scope and recusal findings. SSS enables `sss-moderation` instead.
+
+`modules/sss-access/composer.lock` pins the following packages for TOTP. Preserve their MIT notices when distributing these dependencies.
+
+| Package | Version | Source commit | License |
+| --- | --- | --- | --- |
+| `paragonie/constant_time_encoding` | `v3.1.5` | `ceed38ba49d98b85808edfc4f04750ff61eb9739` | MIT |
+| `pragmarx/google2fa` | `v9.1.0` | `f00bc788c555adfb6765c437ff3538e59cd88af1` | MIT |
+
+`bash scripts/sss-dev.sh install-deps` uses host Composer or the fallback build image `composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e`. A pre-existing `vendor/autoload.php` skips installation. Run Composer install against the updated lockfile when upgrading an existing checkout.
+
 ## Pinned OCI Container Images
 
 | Service | Image Reference | Pinned Immutable Digest | Published (UTC) | License | Role |
 | --- | --- | --- | --- | --- | --- |
-| `humhub` | `humhub/humhub:1.19.6` | `sha256:c73f024bfa5841d018a29fb50caf3ee60c1da74fbaf32e21159ea8165e3af8a4` | `2026-12-18` | `AGPL-3.0-only` | App + FrankenPHP (PHP 8.4) + Caddy + cron + queue worker + Mercure |
+| `humhub` | `humhub/humhub:1.19.6` | `sha256:c73f024bfa5841d018a29fb50caf3ee60c1da74fbaf32e21159ea8165e3af8a4` | `2026-12-18` | `AGPL-3.0-only` | App + FrankenPHP (PHP 8.4) + Caddy + cron + queue worker + optional Mercure (disabled) |
 | `db` | `mariadb:11.8` | `sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8` | `2026-12-16` | `GPL-2.0-only` | Primary relational database (`utf8mb4_unicode_ci`, InnoDB) |
-| `redis` | `redis:7.4-alpine` | `sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe` | `2026-11-12` | `RSALv2 / SSPLv1` | Cache (`yii\redis\Cache`) and queue (`humhub\modules\queue\driver\Redis`) only |
-| `mailpit` | `axllent/mailpit:v1.35.1` | `sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721` | `2026-12-13` | `MIT` | Local development and CI SMTP sink |
+| `redis` | `redis:7.4-alpine` | `sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe` | `2026-11-12` | `RSALv2 / SSPLv1` | Cache, queue and application rate counters. Sessions use MariaDB. |
 
 !!! note "Redis vs Valkey Licensing Note"
     Redis 7.4 uses RSALv2/SSPLv1 (source-available, not OSI open source). Because HumHub connects via pure-PHP `predis/predis v3.8.1` using standard RESP protocol, switching to OSI-licensed `valkey/valkey:8-alpine` for production requires zero PHP changes and is tracked in [OWNER_DECISIONS.md](OWNER_DECISIONS.md).
@@ -50,7 +62,7 @@ The official Docker Hub tag `humhub/humhub:1.19.6` resolves to the identical dig
 - `GHSA-hx69-px7q-rf37` (High, `2026-03-05`): Stored XSS in Messenger — **patched prior to v3.4.8**.
 
 ### Report Content (`humhub/reportcontent` `v1.3.1`)
-- Zero published GitHub Security Advisories, **but** our Stage 01 code audit uncovered 4 high-severity conflict-of-interest and authorization defects documented in [PERMISSIONS.md](PERMISSIONS.md).
+- The Stage 01 audit recorded four high-severity conflict-of-interest and authorization defects documented in [PERMISSIONS.md](PERMISSIONS.md).
 
 ## License Hygiene & Missing Upstream Notices
 

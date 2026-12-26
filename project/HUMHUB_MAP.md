@@ -1,5 +1,8 @@
 # HumHub CE v1.19.6 Architecture & Code Map
 
+> This map describes upstream routes and defaults. For active Stage 02 routes see [the UI inventory](UI_INVENTORY.md). SSS replaces email registration and recovery with password and TOTP, disables mail delivery and uses its own review queue.
+
+
 > Audited sources (read-only):
 > - **HumHub CE `v1.19.6`**: commit `52e49dbab8b0bffd2c32f33b68967f446381e1ee`
 > - **Messenger (`humhub/mail`) `v3.4.8`**: commit `8d38a0f5968852f48c4c562615e95b34fef5f04a`
