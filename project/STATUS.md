@@ -2,15 +2,23 @@
 
 | Field | State |
 | --- | --- |
-| Current stage | `02-mvp` on stock HumHub. Development and isolated CI only. |
+| Current stage | `03-swk` — Space Web Kit (SWK) HumHub SSR theme (`space-station-social` + `modules/sss-theme`). Development and isolated CI only. |
 | Last updated | 2026-12-26 |
-| Application baseline | [ss14-art/s-s-s at 4fe027e](https://github.com/ss14-art/s-s-s/commit/4fe027e2c70e0131af8d4cedeb57f6f37b6d3767) |
-| Dependencies | [HumHub CE 1.19.6, Messenger 3.4.8, MariaDB 11.8 and Redis 7.4](UPSTREAM_LOCK.md) |
+| Application baseline | [ss14-art/s-s-s at 86b4b35](https://github.com/ss14-art/s-s-s/commit/86b4b35) |
+| Dependencies | [HumHub CE 1.19.6, Messenger 3.4.8, MariaDB 11.8, Redis 7.4](UPSTREAM_LOCK.md), SWK `999c4591` (adapted SCSS/tokens, zero React), self-hosted `Inter` + `JetBrains Mono` WOFF2 |
 | Account and guest policy | [OD-06 confirmed](OWNER_DECISIONS.md). Public Spaces and explicitly public profiles, mandatory password and TOTP, recovery codes, native browser notifications only. |
 | Windows Docker checks | `BLOCKED` by host virtualization. No local container startup or Docker-dependent browser runs. |
-| Linux baseline | `PASS` on [Ubuntu 24.04 CI run 51938340172](https://github.com/ss14-art/s-s-s/actions/runs/51938340172) (and PR run [51937750765](https://github.com/ss14-art/s-s-s/actions/runs/51937750765)). Double bootstrap, smoke checks, synthetic sessions, extended P0 checks, 5x rapid membership stress cycles, and [E01–E15](handoffs/02-mvp.md) including full stack restart. |
+| Linux baseline | `PASS` on [Ubuntu 24.04 CI run 51948708942](https://github.com/ss14-art/s-s-s/actions/runs/51948708942) (PR #39 head `fade194`, merged as `86b4b35`). Deterministic SWK build, double bootstrap, 8/8 smoke checks including instant `HumHub` theme rollback, `E01–E15`, `V01–V08`, 106/106 responsive checks (`0px` overflow), and 18/18 `axe-core` WCAG 2.2 AA scans (`0` violations). |
 | Gate INIT | `PASS` on the [Stage 01 Linux baseline](handoffs/01-initialization.md). Mailpit evidence applies only to that historical stack. |
-| Gate MVP | `PASS` on the [Stage 02 Linux CI baseline](handoffs/02-mvp.md) (`4fe027e`, run `51938340172`, `0` browser console errors). Local Windows Docker remains `BLOCKED` by host virtualization. Stopped before Stage 03. |
+| Gate MVP | `PASS` on the [Stage 02 Linux CI baseline](handoffs/02-mvp.md) (`4fe027e`, run `51938340172`, `0` browser console errors). |
+| Gate SWK | `PASS` on the [Stage 03 Linux CI baseline](handoffs/03-swk.md) (`86b4b35`, run `51948708942`, `E01–E15` + `V01–V08` PASS, 18/18 `axe-core` WCAG 2.2 AA PASS, `0` console/asset errors). Local Windows Docker remains `BLOCKED` by host virtualization. Stopped before Stage 04 (`04-rc`). |
+
+## Stage 03 implementation (Space Web Kit SSR theme)
+
+- [`ss14-art/s-s-s-docs` #12](https://github.com/ss14-art/s-s-s-docs/pull/12) (`7a38af5`) publishes Stage 03 design specifications: [TOKEN_MAP.md](TOKEN_MAP.md), [MOTION_MAP.md](MOTION_MAP.md), [SWK_REFERENCE_BOARD.md](SWK_REFERENCE_BOARD.md), and [THEME_OVERRIDES.md](THEME_OVERRIDES.md).
+- [#37](https://github.com/ss14-art/s-s-s/pull/37) (`cfc1ada`) adds the isolated deterministic build workspace (`themes/swk-build/` with pure-JS `sass@2.3.0`, `@fontsource/inter@6.0.0`, `@fontsource/jetbrains-mono@6.0.0`), compiled `themes/space-station-social/` CSS/JS/WOFF2/SVG runtime assets, and CI build reproducibility enforcement.
+- [#38](https://github.com/ss14-art/s-s-s/pull/38) (`c66c6ed`, CI `51944608283`) adds `modules/sss-theme` (strict allowlist SSR appearance preferences on `View::EVENT_END_BODY`, RU/EN i18n, loopback-dev-only Component Gallery), 6 audited view overrides, instant `/app/yii theme/switch HumHub` rollback check `[8/8]`, child-theme inline SVG asset overrides, chamfer shadow cleanup, and profile header clearance fixes.
+- [#39](https://github.com/ss14-art/s-s-s/pull/39) (`86b4b35`, CI `51948708942`) adds the full Stage 03 `scripts/e2e/swk.mjs` (`V01–V08`) Playwright + `@axe-core/playwright@4.14.1` QA suite (`swk-qa` artifact) and resolves all WCAG 2.2 AA contrast, target-size, keyboard tab-order, mobile `44x44` trigger, gallery checkbox, and upstream widget ARIA findings across Dark Navy, Light Navy, and Dark Cyan Sharp themes.
 
 ## Stage 02 implementation
 
@@ -31,6 +39,6 @@
 
 ## Gate risks
 
-Stage 02 (`02-mvp`) is complete on the stock HumHub UI. Keep public deployment closed until Stage 03 (SWK theme), Stage 04 (RC hardening: strict CSP, self-deletion, selected-message reporting, appeals/timed sanctions, restore drill, AGPL §13 notice), and Stage 05 release gates pass.
+Stage 03 (`03-swk`) is complete on the custom Space Web Kit SSR theme (`space-station-social`). Keep public deployment closed until Stage 04 (RC hardening: strict CSP, self-deletion, selected-message reporting, appeals/timed sanctions, restore drill, AGPL §13 notice) and Stage 05 release gates pass.
 
 Preserve the factor key separately from the database backup. Verify restoration, retention, emergency operator access and independent appeals before release. [Owner decisions](OWNER_DECISIONS.md) on licensing, branding, policies and hosting remain pending.
