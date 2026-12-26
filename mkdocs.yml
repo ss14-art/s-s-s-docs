@@ -76,6 +76,10 @@ nav:
   - Design System:
       - Stage 02 UI Inventory: UI_INVENTORY.md
       - SWK Inventory & Tokens: SWK_INVENTORY.md
+      - SWK Visual Reference Board: SWK_REFERENCE_BOARD.md
+      - Design Token Map: TOKEN_MAP.md
+      - Motion Specification: MOTION_MAP.md
+      - Theme Architecture & Overrides: THEME_OVERRIDES.md
       - Asset & License Register: ASSET_REGISTER.md
   - Product & Security:
       - Requirements Matrix: REQUIREMENTS.md
