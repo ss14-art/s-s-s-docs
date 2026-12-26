@@ -4,6 +4,37 @@
 
 Server-side access control is mandatory across every surface (streams, profiles, Spaces, search, files, previews, notifications, caches, and direct URLs). Never rely on UI visibility toggles alone.
 
+## Stage 04 RC Access Control, Sanction & Hardening Extensions
+
+In Stage 04 (`1.0.0-rc.1`, CI run [`51984187642`](https://github.com/ss14-art/s-s-s/actions/runs/51984187642)), the Stage 02 access model is extended with full moderation roles, live UTC sanctions, self-scoped privacy tools, and strict HTTP security boundaries:
+
+| Operation / Surface | Guest | Registered User | Muted User (`global_mute`) | Space-Restricted User (`space_restrict`) | Suspended / Deactivated User (`temp_suspend` / `perm_ban`) | Space Moderator | Global Moderator | Appeal Reviewer (`ReviewAppeals`) | Audit Viewer (`ViewAuditLog`) | Superadmin |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Read explicitly public pages | Yes | Yes | Yes | Yes | Anonymous only (sessions revoked) | Yes | Yes | Yes | Yes | Yes |
+| Publish / comment / like / upload / DM | No | Per ACL | **Denied (`403`)** | **Denied (`403`)** in restricted Space only | **Denied** (cannot hold session) | Per ACL | Per ACL | Per ACL | Per ACL | Per ACL |
+| Submit `DM-03` single-message report | No | Participants only (other sender's message) | Allowed | Allowed | No | Participants only | Participants only | Participants only | Participants only | Participants only |
+| Inspect `DM-03` single-message excerpt (`/sss-moderation/case/evidence`) | No (`401`) | No (`403`) | No (`403`) | No (`403`) | No | **Denied (`403`)** | **Yes** (global scope, audited `evidence_read`, 30d UTC TTL) | Yes if assigned appeal | No (`403`) | Yes (audited) |
+| Claim / decide local Space case (`dismiss`, `hide`, `remove`, `space_restrict`) | No | No | No | No | No | Own Space non-escalated cases | Global cases | No | No | Yes |
+| Apply global sanctions (`warn`, `mute`, `suspend`, `deactivate`) | No | No | No | No | No | No | Requires `SanctionAccounts` | No | No | Yes (cannot target sysadmins) |
+| Submit appeal | No | Own resolved non-dismiss case (`/case/mine`) | Own case (`/case/mine`) | Own case (`/case/mine`) | **Yes** via TOTP-verified `/sss-moderation/appeal/index` (no session opened) | Own case | Own case | Own case | Own case | N/A |
+| Decide appeal (`upheld` / `overturned`) | No | No | No | No | No | No | **Denied (`403`)** on own decisions or without `ReviewAppeals` | **Yes** (must NOT be subject, reporter, linked reporter, or original decider) | No | Yes (unless involved/original decider) |
+| View / export sanitized audit log (`/sss-moderation/audit/*`) | No | No | No | No | No | No (`403`) | No (`403` without `ViewAuditLog`) | No (`403`) | **Yes** (read-only; omits reporter details & DM excerpts) | Yes |
+| Export own personal data (`/sss-social/privacy/export`) | No | Password + fresh TOTP (3/h, `no-store`, self-only) | Allowed | Allowed | No | Self only | Self only | Self only | Self only | Self only |
+| Delete own account (`/user/account/delete`) | No | Password; blocked while owning any Space until transferred | Allowed | Allowed | No | Self only | Self only | Self only | Self only | Self only |
+| Access web Marketplace (`/marketplace/browse/index`) | No | No | No | No | No | No | No | No | No | **Disabled in `infra/humhub/web.php`** (CLI-only module management) |
+
+### Distinction Between Mute and Ban (`MOD-RC`)
+- **Mute (`global_mute` / `space_restrict`):** User keeps their authenticated session and may read any surface their ACL permits, submit appeals, and export/delete their account, but server-side `Sanction::enforceWrite()` rejects write actions (`Post`, `Comment`, `Like`, `FileUpload`, `Space`, `Friendship`, `Follow`, `MessageEntry`, `CreateMessage`, `ReplyForm`, `InviteParticipantForm`) with HTTP `403`.
+- **Ban / Suspension (`temp_suspend` / `perm_ban`):** Sets `user.status = User::STATUS_DEACTIVATED`, immediately deletes all `user_http_session` rows and rotates `auth_key`, preventing authenticated sessions. Suspended/banned users can still read explicitly public anonymous pages (which require no login) and verify credentials + TOTP at `/sss-moderation/appeal/index` without opening a session.
+- **Live UTC Request-Time Expiry:** Both `Sanction::enforceWrite()` and `AuthController` invoke `Sanction::syncUserState()` against UTC `time()` before checking restrictions, so scheduler lag never extends an expired timed mute or temporary suspension, and overlapping active bans prevent premature reactivation.
+
+### Stage 04 Transport, CSP & Maintenance Boundaries
+- **Strict Nonce CSP (`infra/humhub/web.php`):** Enforces `default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'self'; connect-src 'self'; font-src 'self' data:; img-src 'self' data: blob:; script-src {{ nonce }} 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self';` alongside `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy`.
+- **Authenticated HTML Cache Isolation (`Seo::apply`):** All authenticated HTML responses send `Cache-Control: private, no-store` and `X-Robots-Tag: noindex, nofollow`. Staging (`SSS_NOINDEX=true`) forces `Disallow: /` on `/robots.txt`, empty `/sitemap.xml`, and `X-Robots-Tag: noindex, nofollow` globally. Note: `noindex` is never relied upon as an access control mechanism.
+- **Maintenance Gate (`SssMaintenanceGate`):** Registered at `sortOrder = 49` ahead of core `MaintenanceModeGate`; redirects HTML non-admins cleanly to `/sss-access/auth/index` (`HTTP 503` + `Retry-After: 300`), returns `403` JSON for non-HTML clients, exempts `/sss-diagnostics/probe/health`, `web/pwa-service-worker`, and `web/pwa-offline`, and permits `SuperAdmin` TOTP login.
+
+---
+
 ## Stage 02 access policy
 
 These rules describe the Stage 02 access policy. The [requirements](REQUIREMENTS.md) track outstanding tests. The findings below retain their Stage 01 identifiers.
@@ -104,7 +135,7 @@ These rules describe the Stage 02 access policy. The [requirements](REQUIREMENTS
 
 10. **`SEC-01` — Permissive Default CSP & Session-Scoped Nonce**:
     - **Evidence**: `protected/humhub/config/web.php:121` defaults `script-src {{ nonce }} 'self' https://* http://* * 'unsafe-inline'`, `object-src 'self'`, omits `base-uri`/`frame-ancestors`, and reuses a session-scoped nonce (`web/Events.php:52`).
-    - **SSS Mitigation (Stage 02/04)**: Roll out tightened CSP via `web.enableCspReportOnly`, remove wildcards from `script-src`, set `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`.
+    - **SSS Mitigation (Stage 04 — Applied in PR #43, Verified in `R08`/`R11`):** `infra/humhub/web.php` (mounted read-only at `/data/config/web.php`) enforces wildcard-free nonce CSP (`script-src {{ nonce }} 'self'`, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`) with zero CSP console errors across all `E01–E15`, `V01–V08`, and `R01–R12` flows (`51984187642`).
 
 ### Low / Informational Findings
 
