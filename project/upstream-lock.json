@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "verified_date": "2026-12-25",
+  "verified_date": "2026-12-26",
   "project": "Space Station Social (SSS)",
   "reference_root_relative": "../sss-reference",
   "git_sources": [
@@ -37,7 +37,7 @@
       "license_notes": "OCI image label declares AGPL-3.0-only OR LicenseRef-HumHub-Commercial.",
       "install_method": "Pinned Docker Hub digest in compose.yaml",
       "security_review_status": "REVIEWED_WITH_FINDINGS",
-      "security_notes": "Blocks /uploads/file/* with HTTP 403 and uses X-Accel-Redirect. Embedded Mercure uses container-local ephemeral keys (incompatible with split worker containers without external Mercure).",
+      "security_notes": "Blocks /uploads/file/* with HTTP 403 and uses X-Accel-Redirect. Embedded Mercure is disabled in Stage 02. HumHub polls for live browser events.",
       "incompatibilities": [
         "docs/custom-themes-modules.md and docs/redis.md are empty (0 bytes) at this commit; paths verified directly from Dockerfile and docker-entrypoint.sh.",
         "Entrypoint deletes /data/themes/HumHub on every boot; custom themes must use a distinct name."
@@ -72,13 +72,13 @@
       "role": "Private 1:1 and group messaging (non-E2EE)",
       "license": "AGPL-3.0-only",
       "license_notes": "Root LICENSE missing; AGPL-3.0 text at docs/LICENCE.md; module.json and composer.json omit license; package.json uses deprecated AGPL-3.0 id.",
-      "install_method": "HumHub Marketplace or pinned release tarball mounted into /data/modules or /data/modules-custom",
+      "install_method": "Pinned modules/mail Git submodule mounted read-only at /data/modules-custom/mail and enabled via module/enable mail.",
       "humhub_compat": {
         "minVersion": "1.19",
         "maxVersion": "1.19"
       },
       "security_review_status": "REVIEWED_WITH_FINDINGS",
-      "security_notes": "Fixes GHSA-hx69-px7q-rf37 (Stored XSS, 2026-03-05). Plaintext DB/SMTP storage (never claim E2EE). userMessageRestriction is unimplemented dead config. Hard-deleting creator wipes thread for all participants.",
+      "security_notes": "Fixes GHSA-hx69-px7q-rf37 (Stored XSS, 2026-03-05). Plaintext DB storage. SSS disables email and SMTP. userMessageRestriction is unimplemented dead config. Hard-deleting creator wipes thread for all participants.",
       "incompatibilities": [
         "No built-in DM report action or per-message reply rate limiting."
       ]
@@ -93,10 +93,10 @@
       "tag": "v1.3.1",
       "commit_sha": "94a99345e21ae8ca2073cecfc5960a0284cf7428",
       "commit_date": "2026-10-13T20:31:56+02:00",
-      "role": "Baseline post/comment reporting queue (requires custom hardening before production moderation)",
+      "role": "Reference only for the Stage 01 reporting audit.",
       "license": "AGPL-3.0-or-later",
       "license_notes": "Declared in module.json; no root LICENSE file in repo. Compatible with AGPL-3.0-only when combined under AGPL-3.0-only.",
-      "install_method": "HumHub Marketplace or pinned release tarball; recommend custom SSS moderation module wrapping/replacing defective conflict-of-interest flows",
+      "install_method": "Excluded from the MVP runtime. The sss-moderation module provides the reporting workflow.",
       "humhub_compat": {
         "minVersion": "1.19",
         "maxVersion": null
@@ -154,16 +154,38 @@
       "digest": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
       "published_utc": "2026-11-12T00:05:07Z",
       "license": "RSALv2 / SSPLv1 (consider Valkey in production if strict OSI license required)",
-      "notes": "Used strictly for Yii cache and queue (predis/predis v3.8.1); sessions remain in MariaDB user_http_session. Internal network only."
-    },
+      "notes": "Yii cache, queue and rate counters. Sessions remain in MariaDB user_http_session. Internal network only."
+    }
+  ],
+  "build_images": [
     {
-      "service": "mailpit",
-      "image": "axllent/mailpit",
-      "tag": "v1.35.1",
-      "digest": "sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721",
-      "published_utc": "2026-12-13T07:30:59Z",
-      "license": "MIT",
-      "notes": "Local development and CI SMTP sink (SMTP 1025 internal, Web UI / REST API bound to 127.0.0.1:8025 only)."
+      "image": "composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e",
+      "role": "Fallback for scripts/sss-dev.sh install-deps when host Composer is unavailable"
+    }
+  ],
+  "composer_locks": [
+    {
+      "path": "modules/sss-access/composer.lock",
+      "packages": [
+        {
+          "name": "paragonie/constant_time_encoding",
+          "version": "v3.1.5",
+          "source": "https://github.com/paragonie/constant_time_encoding.git",
+          "commit_sha": "ceed38ba49d98b85808edfc4f04750ff61eb9739",
+          "license": [
+            "MIT"
+          ]
+        },
+        {
+          "name": "pragmarx/google2fa",
+          "version": "v9.1.0",
+          "source": "https://github.com/antonioribeiro/google2fa.git",
+          "commit_sha": "f00bc788c555adfb6765c437ff3538e59cd88af1",
+          "license": [
+            "MIT"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -74,6 +74,7 @@ nav:
       - Feature Matrix: FEATURE_MATRIX.md
       - Permissions & ACL Audit: PERMISSIONS.md
   - Design System:
+      - Stage 02 UI Inventory: UI_INVENTORY.md
       - SWK Inventory & Tokens: SWK_INVENTORY.md
       - Asset & License Register: ASSET_REGISTER.md
   - Product & Security:
@@ -82,3 +83,4 @@ nav:
       - Owner Decisions: OWNER_DECISIONS.md
   - Handoffs:
       - 01 Initialization: handoffs/01-initialization.md
+      - 02 MVP: handoffs/02-mvp.md

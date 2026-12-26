@@ -1,6 +1,6 @@
 # ADR-002: Pinned Dependencies, Runtime Topology & Deployment Baseline
 
-- **Status:** Accepted
+- **Status:** Accepted, amended for [OD-06](../OWNER_DECISIONS.md) in Stage 02
 - **Date:** `2026-12-25`
 - **Stage:** `01-initialization`
 - **Verified Upstream:** `humhub/docker` (`3ad732eda0d5bbc84e68a083ab26b552d34820a8`)
@@ -13,15 +13,15 @@ SSS targets a single maintainable modular monolith (no Kubernetes, microservices
 
 1. **Single All-in-One Official HumHub Container for Local Dev & Initial Launch**:
    - Run pinned `humhub/humhub:1.19.6@sha256:c73f024bfa5841d018a29fb50caf3ee60c1da74fbaf32e21159ea8165e3af8a4`.
-   - Rely on the image's built-in `supervisord` services (`frankenphp`, `humhub-scheduler`, `humhub-worker`, `humhub-app-log`, embedded `mercure`). **Never run external cron jobs or duplicate worker containers alongside this configuration.**
-   - *Rationale*: Splitting `worker`/`scheduler` containers breaks the image's embedded Mercure hub (`docker-entrypoint.sh` generates per-container random HS256 keys on `127.0.0.1:9080` with `transport local`). Split topology is deferred until production load requires an external Mercure service.
+   - Rely on the image's built-in `supervisord` services (`frankenphp`, `humhub-scheduler`, `humhub-worker`, `humhub-app-log`). **Never run external cron jobs or duplicate worker containers alongside this configuration.**
+   - Stage 02 uses the HumHub polling driver with `HUMHUB_DOCKER__MERCURE_ENABLE=false`. The [browser checks](../handoffs/02-mvp.md) verify a live badge without a page reload. Reassess event delivery and resource use before scaling.
 2. **Backing Services (All Digest-Pinned, Zero `latest`)**:
    - **Database**: `mariadb:11.8@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8` (`utf8mb4_unicode_ci`, InnoDB, internal network only).
    - **Cache & Queue**: `redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe` wired strictly to `cache` (`yii\redis\Cache`) and `queue` (`humhub\modules\queue\driver\Redis`) via bundled pure-PHP `predis/predis v3.8.1`.
    - **Sessions stay in MariaDB (`humhub\modules\user\components\Session` -> `user_http_session`)**: Switching sessions to Redis breaks `User::softDelete()` (`Session::deleteAll`), `Session::getOnlineUsers()`, and `MailSummaryProcessor`.
-   - **Local/CI SMTP Sink**: `axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721`, wired via `HUMHUB_FIXED_SETTINGS__BASE__MAILER_TRANSPORT_TYPE=dsn` and `HUMHUB_FIXED_SETTINGS__BASE__MAILER_DSN=smtp://mailpit:1025`.
+   - **Browser notifications**: HumHub uses the Web target. The Mail target is inactive. The fixed Symfony transport is `null://null` to discard legacy messages without network or file delivery. There is no SMTP service.
 3. **Strict Network Loopback Binding**:
-   - Publish only `127.0.0.1:8080:8080` (`humhub`) and `127.0.0.1:8025:8025` (`mailpit` Web UI) on loopback.
+   - Publish only `127.0.0.1:8080:8080` (`humhub`) on loopback.
    - `db` (3306) and `redis` (6379) expose **zero** host ports.
    - Set `SERVER_NAME=http://127.0.0.1:8080` locally so Caddy disables ACME/HTTPS, avoids FrankenPHP port-mismatch URL bugs, and keeps `/app/bin/humhub-simple-healthcheck.sh` functional.
 4. **Canonical Mount & Config Boundaries**:
